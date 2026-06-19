@@ -13,12 +13,16 @@ FRONTEND_LOG="$SCRIPT_DIR/frontend.log"
 cleanup() {
     echo ""
     echo "Stopping servers..."
-    kill "$BACKEND_PID" "$FRONTEND_PID" 2>/dev/null
+    kill "$BACKEND_PID" "$FRONTEND_PID" "$TAIL_B_PID" "$TAIL_F_PID" 2>/dev/null
     wait "$BACKEND_PID" "$FRONTEND_PID" 2>/dev/null
     echo "Done."
     exit 0
 }
 trap cleanup INT TERM
+
+# Clear old logs so tail starts fresh
+> "$BACKEND_LOG"
+> "$FRONTEND_LOG"
 
 echo "Starting backend..."
 cd "$BACKEND_DIR"
@@ -40,9 +44,11 @@ echo ""
 echo "Press Ctrl+C to stop both servers."
 echo ""
 
-# Tail both logs interleaved
-tail -f "$BACKEND_LOG" "$FRONTEND_LOG" &
-TAIL_PID=$!
+# Two separate tails with colour-coded prefixes — no interleaving garble
+tail -f "$BACKEND_LOG"  | sed $'s/^/\033[34m[backend] \033[0m/'  &
+TAIL_B_PID=$!
+tail -f "$FRONTEND_LOG" | sed $'s/^/\033[32m[frontend]\033[0m /' &
+TAIL_F_PID=$!
 
 wait "$BACKEND_PID" "$FRONTEND_PID"
-kill "$TAIL_PID" 2>/dev/null
+kill "$TAIL_B_PID" "$TAIL_F_PID" 2>/dev/null

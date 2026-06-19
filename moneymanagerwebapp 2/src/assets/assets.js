@@ -4,7 +4,7 @@ import landing from "./landing.png";
 import landing3 from "./landing3.png";
 import loginimage from "./loginimage.png";
 import login_image from "./login_image.png";
-import {Coins, FunnelPlus, LayoutDashboard, List, BarChart2, Users, User, Wallet} from "lucide-react";
+import {Coins, FunnelPlus, LayoutDashboard, List, BarChart2, Users, User, Wallet, ClipboardList} from "lucide-react";
 
 export const assets = {
     logo,
@@ -22,8 +22,9 @@ const ALL_SIDEBAR_ITEMS = [
     { id: "04", label: "Expense",   icon: Coins,           path: "/expense",   roles: ["STAFF", "ADMIN"] },
     { id: "05", label: "Filters",   icon: FunnelPlus,      path: "/filter",    roles: ["STAFF", "ADMIN"] },
     { id: "06", label: "Reports",   icon: BarChart2,       path: "/reports",   roles: ["MANAGER", "ADMIN"] },
-    { id: "07", label: "Users",     icon: Users,           path: "/admin/users", roles: ["ADMIN"] },
-    { id: "08", label: "Profile",   icon: User,            path: "/profile",   roles: ["STAFF", "MANAGER", "ADMIN"] },
+    { id: "07", label: "Users",     icon: Users,           path: "/admin/users",  roles: ["ADMIN"] },
+    { id: "08", label: "Audit Log", icon: ClipboardList,   path: "/admin/audit",  roles: ["ADMIN"] },
+    { id: "09", label: "Profile",   icon: User,            path: "/profile",      roles: ["STAFF", "MANAGER", "ADMIN"] },
 ];
 
 export const getSidebarItems = (role) =>

@@ -1,6 +1,7 @@
 package in.robertpatrick.moneymanagement.service;
 
 import in.robertpatrick.moneymanagement.dto.ExpenseDTO;
+import in.robertpatrick.moneymanagement.entity.AuditAction;
 import in.robertpatrick.moneymanagement.entity.CategoryEntity;
 import in.robertpatrick.moneymanagement.entity.ExpenseEntity;
 import in.robertpatrick.moneymanagement.entity.ProfileEntity;
@@ -22,6 +23,7 @@ public class ExpenseService {
     private final CategoryRepository categoryRepository;
     private final ExpenseRepository expenseRepository;
     private final ProfileService profileService;
+    private final AuditService auditService;
 
     private boolean isAdmin() {
         return SecurityContextHolder.getContext().getAuthentication()
@@ -35,6 +37,11 @@ public class ExpenseService {
                 .orElseThrow(() -> new RuntimeException("Category not found"));
         ExpenseEntity newExpense = toEntity(dto, profile, category);
         newExpense = expenseRepository.save(newExpense);
+        auditService.log(profile.getId(), profile.getEmail(),
+                profile.getRole() != null ? profile.getRole().name() : "STAFF",
+                AuditAction.EXPENSE_CREATED,
+                "Expense", newExpense.getId(),
+                "Added expense: " + newExpense.getName() + " (" + newExpense.getAmount() + ")", null);
         return toDTO(newExpense);
     }
 
@@ -52,15 +59,21 @@ public class ExpenseService {
     }
 
     public void deleteExpense(Long expenseId) {
+        ProfileEntity actor = profileService.getCurrentProfile();
         ExpenseEntity entity = expenseRepository.findById(expenseId)
                 .orElseThrow(() -> new RuntimeException("Expense not found"));
         if (!isAdmin()) {
-            ProfileEntity profile = profileService.getCurrentProfile();
-            if (!entity.getProfile().getId().equals(profile.getId())) {
+            if (!entity.getProfile().getId().equals(actor.getId())) {
                 throw new RuntimeException("Unauthorized to delete this expense");
             }
         }
+        String expenseName = entity.getName();
         expenseRepository.delete(entity);
+        auditService.log(actor.getId(), actor.getEmail(),
+                actor.getRole() != null ? actor.getRole().name() : "STAFF",
+                AuditAction.EXPENSE_DELETED,
+                "Expense", expenseId,
+                "Deleted expense: " + expenseName, null);
     }
 
     public List<ExpenseDTO> getLatest5ExpensesForCurrentUser() {

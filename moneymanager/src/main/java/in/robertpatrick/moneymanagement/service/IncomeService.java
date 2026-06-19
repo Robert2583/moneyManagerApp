@@ -1,6 +1,7 @@
 package in.robertpatrick.moneymanagement.service;
 
 import in.robertpatrick.moneymanagement.dto.IncomeDTO;
+import in.robertpatrick.moneymanagement.entity.AuditAction;
 import in.robertpatrick.moneymanagement.entity.CategoryEntity;
 import in.robertpatrick.moneymanagement.entity.IncomeEntity;
 import in.robertpatrick.moneymanagement.entity.ProfileEntity;
@@ -22,6 +23,7 @@ public class IncomeService {
     private final CategoryRepository categoryRepository;
     private final IncomeRepository incomeRepository;
     private final ProfileService profileService;
+    private final AuditService auditService;
 
     private boolean isAdmin() {
         return SecurityContextHolder.getContext().getAuthentication()
@@ -35,6 +37,11 @@ public class IncomeService {
                 .orElseThrow(() -> new RuntimeException("Category not found"));
         IncomeEntity newIncome = toEntity(dto, profile, category);
         newIncome = incomeRepository.save(newIncome);
+        auditService.log(profile.getId(), profile.getEmail(),
+                profile.getRole() != null ? profile.getRole().name() : "STAFF",
+                AuditAction.INCOME_CREATED,
+                "Income", newIncome.getId(),
+                "Added income: " + newIncome.getName() + " (" + newIncome.getAmount() + ")", null);
         return toDTO(newIncome);
     }
 
@@ -52,15 +59,21 @@ public class IncomeService {
     }
 
     public void deleteIncome(Long incomeId) {
+        ProfileEntity actor = profileService.getCurrentProfile();
         IncomeEntity entity = incomeRepository.findById(incomeId)
                 .orElseThrow(() -> new RuntimeException("Income not found"));
         if (!isAdmin()) {
-            ProfileEntity profile = profileService.getCurrentProfile();
-            if (!entity.getProfile().getId().equals(profile.getId())) {
+            if (!entity.getProfile().getId().equals(actor.getId())) {
                 throw new RuntimeException("Unauthorized to delete this income");
             }
         }
+        String incomeName = entity.getName();
         incomeRepository.delete(entity);
+        auditService.log(actor.getId(), actor.getEmail(),
+                actor.getRole() != null ? actor.getRole().name() : "STAFF",
+                AuditAction.INCOME_DELETED,
+                "Income", incomeId,
+                "Deleted income: " + incomeName, null);
     }
 
     public List<IncomeDTO> getLatest5IncomesForCurrentUser() {

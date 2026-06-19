@@ -1,5 +1,6 @@
 package in.robertpatrick.moneymanagement.service;
 
+import in.robertpatrick.moneymanagement.dto.AuditLogDTO;
 import in.robertpatrick.moneymanagement.dto.ExpenseDTO;
 import in.robertpatrick.moneymanagement.dto.IncomeDTO;
 import org.apache.poi.ss.usermodel.Row;
@@ -102,6 +103,36 @@ public class ExcelService {
                 row.createCell(4).setCellValue(exp.getDate() != null ? exp.getDate().toString() : "");
             });
 
+            workbook.write(os);
+        }
+    }
+
+    public void writeAuditLogsToExcel(OutputStream os, List<AuditLogDTO> logs) throws IOException {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            Sheet sheet = workbook.createSheet("Audit Logs");
+            Row header = sheet.createRow(0);
+            header.createCell(0).setCellValue("S.No");
+            header.createCell(1).setCellValue("Timestamp");
+            header.createCell(2).setCellValue("Actor Email");
+            header.createCell(3).setCellValue("Actor Role");
+            header.createCell(4).setCellValue("Action");
+            header.createCell(5).setCellValue("Target Type");
+            header.createCell(6).setCellValue("Target ID");
+            header.createCell(7).setCellValue("Description");
+            header.createCell(8).setCellValue("IP Address");
+            IntStream.range(0, logs.size()).forEach(i -> {
+                AuditLogDTO log = logs.get(i);
+                Row row = sheet.createRow(i + 1);
+                row.createCell(0).setCellValue(i + 1);
+                row.createCell(1).setCellValue(log.getTimestamp() != null ? log.getTimestamp().toString() : "");
+                row.createCell(2).setCellValue(log.getActorEmail() != null ? log.getActorEmail() : "");
+                row.createCell(3).setCellValue(log.getActorRole() != null ? log.getActorRole() : "");
+                row.createCell(4).setCellValue(log.getAction() != null ? log.getAction().name() : "");
+                row.createCell(5).setCellValue(log.getTargetType() != null ? log.getTargetType() : "");
+                row.createCell(6).setCellValue(log.getTargetId() != null ? log.getTargetId() : 0);
+                row.createCell(7).setCellValue(log.getDescription() != null ? log.getDescription() : "");
+                row.createCell(8).setCellValue(log.getIpAddress() != null ? log.getIpAddress() : "");
+            });
             workbook.write(os);
         }
     }

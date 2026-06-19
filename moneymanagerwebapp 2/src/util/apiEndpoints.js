@@ -36,4 +36,6 @@ export const API_ENDPOINTS = {
     DELETE_USER: (userId) => `/admin/users/${userId}`,
     VERIFY_OTP: (userId) => `/admin/users/${userId}/verify-otp`,
     RESEND_OTP: (userId) => `/admin/users/${userId}/resend-otp`,
+    AUDIT_LOGS: "/admin/audit-logs",
+    AUDIT_LOGS_EXPORT: "/admin/audit-logs/export",
 }

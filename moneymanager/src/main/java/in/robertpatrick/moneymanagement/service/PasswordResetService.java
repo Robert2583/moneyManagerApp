@@ -1,5 +1,6 @@
 package in.robertpatrick.moneymanagement.service;
 
+import in.robertpatrick.moneymanagement.entity.AuditAction;
 import in.robertpatrick.moneymanagement.entity.PasswordResetTokenEntity;
 import in.robertpatrick.moneymanagement.entity.ProfileEntity;
 import in.robertpatrick.moneymanagement.repository.PasswordResetTokenRepository;
@@ -20,6 +21,7 @@ public class PasswordResetService {
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final EmailService emailService;
     private final PasswordEncoder passwordEncoder;
+    private final AuditService auditService;
 
     @Value("${money.manager.frontend.url}")
     private String frontendUrl;
@@ -38,6 +40,10 @@ public class PasswordResetService {
                 .build();
 
         passwordResetTokenRepository.save(resetToken);
+        auditService.log(profile.getId(), profile.getEmail(),
+                profile.getRole() != null ? profile.getRole().name() : "STAFF",
+                AuditAction.PASSWORD_RESET_REQUESTED,
+                "Password reset requested");
 
         String resetLink = frontendUrl + "/reset-password?token=" + token;
         String subject = "Password Reset Request - Money Manager";
@@ -70,6 +76,10 @@ public class PasswordResetService {
 
         resetToken.setIsUsed(true);
         passwordResetTokenRepository.save(resetToken);
+        auditService.log(profile.getId(), profile.getEmail(),
+                profile.getRole() != null ? profile.getRole().name() : "STAFF",
+                AuditAction.PASSWORD_CHANGED,
+                "Password reset completed via email link");
     }
 
     public boolean validateResetToken(String token) {

@@ -15,6 +15,7 @@ import Profile from "./pages/Profile.jsx";
 import ChangePassword from "./pages/ChangePassword.jsx";
 import Reports from "./pages/Reports.jsx";
 import UserManagement from "./pages/UserManagement.jsx";
+import AdminAuditLog from "./pages/AdminAuditLog.jsx";
 import Unauthorized from "./pages/Unauthorized.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
@@ -67,6 +68,11 @@ const App = () => {
                     <Route path="/admin/users" element={
                         <ProtectedRoute allowedRoles={["ADMIN"]}>
                             <UserManagement />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/admin/audit" element={
+                        <ProtectedRoute allowedRoles={["ADMIN"]}>
+                            <AdminAuditLog />
                         </ProtectedRoute>
                     } />
 
