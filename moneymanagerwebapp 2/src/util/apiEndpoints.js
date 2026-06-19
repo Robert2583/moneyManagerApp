@@ -26,5 +26,11 @@ export const API_ENDPOINTS = {
     FORGOT_PASSWORD: "/password/forgot",
     RESET_PASSWORD: "/password/reset",
     VALIDATE_RESET_TOKEN: "/password/validate-token",
-    UPDATE_PROFILE: "/profile"
+    UPDATE_PROFILE: "/profile",
+    REPORTS: "/reports",
+    GET_ALL_USERS: "/admin/users",
+    CREATE_USER: "/admin/users",
+    UPDATE_USER_ROLE: (userId) => `/admin/users/${userId}/role`,
+    TOGGLE_USER_STATUS: (userId) => `/admin/users/${userId}/status`,
+    DELETE_USER: (userId) => `/admin/users/${userId}`,
 }

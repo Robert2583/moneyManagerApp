@@ -12,27 +12,34 @@ import java.util.List;
 
 public interface ExpenseRepository extends JpaRepository<ExpenseEntity, Long> {
 
-    //select * from tbl_expenses where profile_id = ?1 order by date desc
+    // --- Per-user queries (STAFF) ---
     List<ExpenseEntity> findByProfileIdOrderByDateDesc(Long profileId);
 
-    //select * from tbl_expenses where profile_id = ?1 order by date desc limit 5
     List<ExpenseEntity> findTop5ByProfileIdOrderByDateDesc(Long profileId);
 
     @Query("SELECT SUM(e.amount) FROM ExpenseEntity e WHERE e.profile.id = :profileId")
     BigDecimal findTotalExpenseByProfileId(@Param("profileId") Long profileId);
 
-    //select * from tbl_expenses where profile_id = ?1 and date between ?2 and ?3 and name like %?4%
     List<ExpenseEntity> findByProfileIdAndDateBetweenAndNameContainingIgnoreCase(
-            Long profileId,
-            LocalDate startDate,
-            LocalDate endDate,
-            String keyword,
-            Sort sort
-    );
+            Long profileId, LocalDate startDate, LocalDate endDate, String keyword, Sort sort);
 
-    //select * from tbl_expenses where profile_id = ?1 and date between ?2 and ?3
     List<ExpenseEntity> findByProfileIdAndDateBetween(Long profileId, LocalDate startDate, LocalDate endDate);
 
-    //select * from tbl_expenses where profile_id = ?1 and date = ?2
     List<ExpenseEntity> findByProfileIdAndDate(Long profileId, LocalDate date);
+
+    // --- Business-wide queries (ADMIN / reports) ---
+    List<ExpenseEntity> findTop5ByOrderByDateDesc();
+
+    @Query("SELECT SUM(e.amount) FROM ExpenseEntity e")
+    BigDecimal findTotalAmount();
+
+    List<ExpenseEntity> findByDateBetween(LocalDate startDate, LocalDate endDate);
+
+    List<ExpenseEntity> findByDateBetweenAndNameContainingIgnoreCase(
+            LocalDate startDate, LocalDate endDate, String keyword, Sort sort);
+
+    @Query("DELETE FROM ExpenseEntity e WHERE e.profile.id = :profileId")
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
+    void deleteByProfileId(@Param("profileId") Long profileId);
 }

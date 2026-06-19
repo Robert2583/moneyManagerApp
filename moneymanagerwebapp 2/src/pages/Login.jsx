@@ -45,8 +45,13 @@ const Login = () => {
             const {token, user} = response.data;
             if (token) {
                 localStorage.setItem("token", token);
+                localStorage.setItem("role", user.role);
                 setUser(user);
-                navigate("/dashboard");
+                if (user.role === "MANAGER") {
+                    navigate("/reports");
+                } else {
+                    navigate("/dashboard");
+                }
             }
         }catch(error) {
             if (error.response && error.response.data.message) {

@@ -34,10 +34,17 @@ public class ProfileEntity {
     private Boolean isActive;
     private String activationToken;
 
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "VARCHAR(20) DEFAULT 'STAFF'")
+    private UserRole role;
+
     @PrePersist
     public void prePersist() {
         if (this.isActive == null) {
             isActive = false;
+        }
+        if (this.role == null) {
+            this.role = UserRole.STAFF;
         }
     }
 

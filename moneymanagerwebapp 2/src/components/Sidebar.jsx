@@ -1,7 +1,7 @@
 import {useContext} from "react";
 import {AppContext} from "../context/AppContext.jsx";
 import {User} from "lucide-react";
-import {SIDE_BAR_DATA} from "../assets/assets.js";
+import {getSidebarItems} from "../assets/assets.js";
 import {useNavigate} from "react-router-dom";
 
 const Sidebar = ({activeMenu}) => {
@@ -17,7 +17,7 @@ const Sidebar = ({activeMenu}) => {
                 )}
                 <h5 className="text-gray-950 font-medium leading-6">{user.fullName || ""}</h5>
             </div>
-            {SIDE_BAR_DATA.map((item, index) => (
+            {getSidebarItems(user?.role).map((item, index) => (
                 <button
                     onClick={() => navigate(item.path)}
                     key={`menu_${index}`}

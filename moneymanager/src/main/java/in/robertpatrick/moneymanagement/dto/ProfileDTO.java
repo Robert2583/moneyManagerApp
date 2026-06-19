@@ -1,5 +1,6 @@
 package in.robertpatrick.moneymanagement.dto;
 
+import in.robertpatrick.moneymanagement.entity.UserRole;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,6 +19,7 @@ public class ProfileDTO {
     private String email;
     private String password;
     private String profileImageUrl;
+    private UserRole role;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

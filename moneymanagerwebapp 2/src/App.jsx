@@ -5,7 +5,6 @@ import Expense from "./pages/Expense.jsx";
 import Category from "./pages/Category.jsx";
 import Filter from "./pages/Filter.jsx";
 import Login from "./pages/Login.jsx";
-import Signup from "./pages/Signup.jsx";
 import {Toaster} from "react-hot-toast";
 import LandingPage from "./pages/LandingPage.jsx";
 import ContactUs from "./pages/ContactUs.jsx";
@@ -14,6 +13,10 @@ import ResetPassword from "./pages/ResetPassword.jsx";
 import Features from "./pages/Features.jsx";
 import Profile from "./pages/Profile.jsx";
 import ChangePassword from "./pages/ChangePassword.jsx";
+import Reports from "./pages/Reports.jsx";
+import UserManagement from "./pages/UserManagement.jsx";
+import Unauthorized from "./pages/Unauthorized.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
 const App = () => {
     return (
@@ -21,34 +24,82 @@ const App = () => {
             <Toaster />
             <BrowserRouter>
                 <Routes>
+                    {/* Root redirect */}
                     <Route path="/" element={<Root />} />
+
+                    {/* Public pages */}
                     <Route path="/home" element={<LandingPage />} />
-                    <Route path="/dashboard" element={<Home />} />
-                    <Route path="/income" element={<Income />} />
-                    <Route path="/expense" element={<Expense />} />
-                    <Route path="/category" element={<Category />} />
-                    <Route path="/filter" element={<Filter />} />
                     <Route path="/login" element={<Login />} />
-                    <Route path="/signup" element={<Signup />} />
                     <Route path="/contact" element={<ContactUs />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/features" element={<Features />} />
-                    <Route path="/profile" element={<Profile />} />
-                    <Route path="/change-password" element={<ChangePassword />} />
+                    <Route path="/unauthorized" element={<Unauthorized />} />
+
+                    {/* STAFF + ADMIN */}
+                    <Route path="/dashboard" element={
+                        <ProtectedRoute allowedRoles={["STAFF", "ADMIN"]}>
+                            <Home />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/income" element={
+                        <ProtectedRoute allowedRoles={["STAFF", "ADMIN"]}>
+                            <Income />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/expense" element={
+                        <ProtectedRoute allowedRoles={["STAFF", "ADMIN"]}>
+                            <Expense />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/filter" element={
+                        <ProtectedRoute allowedRoles={["STAFF", "ADMIN"]}>
+                            <Filter />
+                        </ProtectedRoute>
+                    } />
+
+                    {/* ADMIN only */}
+                    <Route path="/category" element={
+                        <ProtectedRoute allowedRoles={["ADMIN"]}>
+                            <Category />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/admin/users" element={
+                        <ProtectedRoute allowedRoles={["ADMIN"]}>
+                            <UserManagement />
+                        </ProtectedRoute>
+                    } />
+
+                    {/* MANAGER + ADMIN */}
+                    <Route path="/reports" element={
+                        <ProtectedRoute allowedRoles={["MANAGER", "ADMIN"]}>
+                            <Reports />
+                        </ProtectedRoute>
+                    } />
+
+                    {/* Any authenticated user */}
+                    <Route path="/profile" element={
+                        <ProtectedRoute allowedRoles={["STAFF", "MANAGER", "ADMIN"]}>
+                            <Profile />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/change-password" element={
+                        <ProtectedRoute allowedRoles={["STAFF", "MANAGER", "ADMIN"]}>
+                            <ChangePassword />
+                        </ProtectedRoute>
+                    } />
                 </Routes>
             </BrowserRouter>
         </>
-    )
-}
+    );
+};
 
 const Root = () => {
-    const isAuthenticated = !!localStorage.getItem("token");
-    return isAuthenticated ? (
-        <Navigate to="/dashboard" />
-    ) : (
-      <Navigate to="/home" />
-    );
-}
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("role");
+    if (!token) return <Navigate to="/home" />;
+    if (role === "MANAGER") return <Navigate to="/reports" />;
+    return <Navigate to="/dashboard" />;
+};
 
 export default App;

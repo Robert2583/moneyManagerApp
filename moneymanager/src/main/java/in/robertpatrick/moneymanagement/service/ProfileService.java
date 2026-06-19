@@ -4,6 +4,7 @@ import in.robertpatrick.moneymanagement.dto.AuthDTO;
 import in.robertpatrick.moneymanagement.dto.ProfileDTO;
 import in.robertpatrick.moneymanagement.dto.UpdateProfileDTO;
 import in.robertpatrick.moneymanagement.entity.ProfileEntity;
+import in.robertpatrick.moneymanagement.entity.UserRole;
 import in.robertpatrick.moneymanagement.repository.ProfileRepository;
 import in.robertpatrick.moneymanagement.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
@@ -51,6 +52,7 @@ public class ProfileService {
                 .email(profileDTO.getEmail())
                 .password(passwordEncoder.encode(profileDTO.getPassword()))
                 .profileImageUrl(profileDTO.getProfileImageUrl())
+                .role(UserRole.STAFF)
                 .createdAt(profileDTO.getCreatedAt())
                 .updatedAt(profileDTO.getUpdatedAt())
                 .build();
@@ -62,6 +64,7 @@ public class ProfileService {
                 .fullName(profileEntity.getFullName())
                 .email(profileEntity.getEmail())
                 .profileImageUrl(profileEntity.getProfileImageUrl())
+                .role(profileEntity.getRole())
                 .createdAt(profileEntity.getCreatedAt())
                 .updatedAt(profileEntity.getUpdatedAt())
                 .build();
@@ -90,10 +93,10 @@ public class ProfileService {
     }
 
     public ProfileDTO getPublicProfile(String email) {
-        ProfileEntity currentUser = null;
+        ProfileEntity currentUser;
         if (email == null) {
             currentUser = getCurrentProfile();
-        }else {
+        } else {
             currentUser = profileRepository.findByEmail(email)
                     .orElseThrow(() -> new UsernameNotFoundException("Profile not found with email: " + email));
         }
@@ -103,6 +106,7 @@ public class ProfileService {
                 .fullName(currentUser.getFullName())
                 .email(currentUser.getEmail())
                 .profileImageUrl(currentUser.getProfileImageUrl())
+                .role(currentUser.getRole())
                 .createdAt(currentUser.getCreatedAt())
                 .updatedAt(currentUser.getUpdatedAt())
                 .build();
@@ -111,8 +115,10 @@ public class ProfileService {
     public Map<String, Object> authenticateAndGenerateToken(AuthDTO authDTO) {
         try {
             authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(authDTO.getEmail(), authDTO.getPassword()));
-            //Generate JWT token
-            String token = jwtUtil.generateToken(authDTO.getEmail());
+            ProfileEntity profile = profileRepository.findByEmail(authDTO.getEmail())
+                    .orElseThrow(() -> new RuntimeException("Profile not found"));
+            String role = profile.getRole() != null ? profile.getRole().name() : UserRole.STAFF.name();
+            String token = jwtUtil.generateToken(authDTO.getEmail(), role);
             return Map.of(
                     "token", token,
                     "user", getPublicProfile(authDTO.getEmail())
