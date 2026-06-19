@@ -1,0 +1,81 @@
+package in.robertpatrick.moneymanagement.service;
+
+import in.robertpatrick.moneymanagement.entity.PasswordResetTokenEntity;
+import in.robertpatrick.moneymanagement.entity.ProfileEntity;
+import in.robertpatrick.moneymanagement.repository.PasswordResetTokenRepository;
+import in.robertpatrick.moneymanagement.repository.ProfileRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class PasswordResetService {
+
+    private final ProfileRepository profileRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final EmailService emailService;
+    private final PasswordEncoder passwordEncoder;
+
+    @Value("${money.manager.frontend.url}")
+    private String frontendUrl;
+
+    public void initiatePasswordReset(String email) {
+        ProfileEntity profile = profileRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("No account found with this email address"));
+
+        String token = UUID.randomUUID().toString();
+        LocalDateTime expiryDate = LocalDateTime.now().plusHours(1);
+
+        PasswordResetTokenEntity resetToken = PasswordResetTokenEntity.builder()
+                .token(token)
+                .profile(profile)
+                .expiryDate(expiryDate)
+                .build();
+
+        passwordResetTokenRepository.save(resetToken);
+
+        String resetLink = frontendUrl + "/reset-password?token=" + token;
+        String subject = "Password Reset Request - Money Manager";
+        String body = "Hello " + profile.getFullName() + ",\n\n" +
+                "We received a request to reset your password. Click the link below to reset your password:\n\n" +
+                resetLink + "\n\n" +
+                "This link will expire in 1 hour.\n\n" +
+                "If you didn't request this, please ignore this email.\n\n" +
+                "Best regards,\n" +
+                "Money Manager Team";
+
+        emailService.sendEmail(email, subject, body);
+    }
+
+    public void resetPassword(String token, String newPassword) {
+        PasswordResetTokenEntity resetToken = passwordResetTokenRepository.findByToken(token)
+                .orElseThrow(() -> new RuntimeException("Invalid or expired reset token"));
+
+        if (resetToken.getIsUsed()) {
+            throw new RuntimeException("This reset token has already been used");
+        }
+
+        if (resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
+            throw new RuntimeException("This reset token has expired");
+        }
+
+        ProfileEntity profile = resetToken.getProfile();
+        profile.setPassword(passwordEncoder.encode(newPassword));
+        profileRepository.save(profile);
+
+        resetToken.setIsUsed(true);
+        passwordResetTokenRepository.save(resetToken);
+    }
+
+    public boolean validateResetToken(String token) {
+        return passwordResetTokenRepository.findByToken(token)
+                .map(resetToken -> !resetToken.getIsUsed() && 
+                     resetToken.getExpiryDate().isAfter(LocalDateTime.now()))
+                .orElse(false);
+    }
+}

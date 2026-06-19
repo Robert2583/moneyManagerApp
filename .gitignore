@@ -1,0 +1,28 @@
+# Claude Code
+.claude/
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Spring Boot build artifacts
+moneymanager/target/
+moneymanager/*.jar
+
+# Sensitive config — do not commit real credentials
+moneymanager/src/main/resources/application.properties
+
+# Frontend
+moneymanagerwebapp 2/node_modules/
+moneymanagerwebapp 2/dist/
+moneymanagerwebapp 2/dist-ssr/
+moneymanagerwebapp 2/*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
