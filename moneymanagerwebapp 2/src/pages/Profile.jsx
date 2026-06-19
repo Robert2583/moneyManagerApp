@@ -18,6 +18,8 @@ const Profile = () => {
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
 
+    const canEditEmail = user?.role === "ADMIN";
+
     useEffect(() => {
         if (user) {
             setFullName(user.fullName || "");
@@ -36,14 +38,18 @@ const Profile = () => {
             return;
         }
 
-        if (!validateEmail(email)) {
+        if (canEditEmail && !validateEmail(email)) {
             setError("Please enter a valid email address");
             setIsLoading(false);
             return;
         }
 
         try {
-            const response = await axiosConfig.put(API_ENDPOINTS.UPDATE_PROFILE, { fullName, email });
+            const response = await axiosConfig.put(API_ENDPOINTS.UPDATE_PROFILE, {
+                fullName,
+                // Only send email for ADMIN — others send their current email (no-op on server)
+                email: canEditEmail ? email : user.email,
+            });
 
             if (response.status === 200) {
                 setUser(response.data);
@@ -73,9 +79,9 @@ const Profile = () => {
                         <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-200">
                             <div className="bg-purple-100 p-4 rounded-full">
                                 {user?.profileImageUrl ? (
-                                    <img 
-                                        src={user.profileImageUrl} 
-                                        alt="Profile" 
+                                    <img
+                                        src={user.profileImageUrl}
+                                        alt="Profile"
                                         className="w-16 h-16 rounded-full object-cover"
                                     />
                                 ) : (
@@ -85,13 +91,14 @@ const Profile = () => {
                             <div>
                                 <h3 className="text-lg font-semibold text-gray-900">{user?.fullName}</h3>
                                 <p className="text-sm text-gray-600">{user?.email}</p>
+                                <span className="text-xs text-gray-400 capitalize">{user?.role?.toLowerCase()}</span>
                             </div>
                         </div>
 
                         <form onSubmit={handleUpdateProfile} className="space-y-4">
                             <div>
                                 <h4 className="text-md font-semibold text-gray-900 mb-4">Personal Information</h4>
-                                
+
                                 <Input
                                     value={fullName}
                                     onChange={(e) => setFullName(e.target.value)}
@@ -100,13 +107,29 @@ const Profile = () => {
                                     type="text"
                                 />
 
-                                <Input
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    label="Email Address"
-                                    placeholder="name@example.com"
-                                    type="email"
-                                />
+                                {canEditEmail ? (
+                                    <Input
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
+                                        label="Email Address"
+                                        placeholder="name@example.com"
+                                        type="email"
+                                    />
+                                ) : (
+                                    <div className="mb-4">
+                                        <label className="text-[13px] text-slate-800 block mb-1">
+                                            Email Address
+                                        </label>
+                                        <input
+                                            value={email}
+                                            disabled
+                                            className="w-full bg-gray-50 outline-none border border-gray-200 rounded-md py-2 px-3 text-gray-400 cursor-not-allowed"
+                                        />
+                                        <p className="text-xs text-gray-400 mt-1">
+                                            Email cannot be changed for your role. Contact an admin if needed.
+                                        </p>
+                                    </div>
+                                )}
                             </div>
 
                             {error && (

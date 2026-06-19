@@ -28,9 +28,12 @@ export const API_ENDPOINTS = {
     VALIDATE_RESET_TOKEN: "/password/validate-token",
     UPDATE_PROFILE: "/profile",
     REPORTS: "/reports",
+    REPORT_EXCEL_DOWNLOAD: (period) => `/reports/export?period=${period}`,
     GET_ALL_USERS: "/admin/users",
     CREATE_USER: "/admin/users",
     UPDATE_USER_ROLE: (userId) => `/admin/users/${userId}/role`,
     TOGGLE_USER_STATUS: (userId) => `/admin/users/${userId}/status`,
     DELETE_USER: (userId) => `/admin/users/${userId}`,
+    VERIFY_OTP: (userId) => `/admin/users/${userId}/verify-otp`,
+    RESEND_OTP: (userId) => `/admin/users/${userId}/resend-otp`,
 }

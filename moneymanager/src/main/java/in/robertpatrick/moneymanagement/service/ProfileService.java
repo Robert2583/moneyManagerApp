@@ -136,7 +136,15 @@ public class ProfileService {
         }
 
         if (updateProfileDTO.getEmail() != null && !updateProfileDTO.getEmail().trim().isEmpty()) {
-            if (!currentProfile.getEmail().equals(updateProfileDTO.getEmail())) {
+            boolean isAdmin = SecurityContextHolder.getContext().getAuthentication()
+                    .getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+            if (!isAdmin) {
+                // STAFF and MANAGER cannot change their email — silently skip any change
+                if (!currentProfile.getEmail().equalsIgnoreCase(updateProfileDTO.getEmail())) {
+                    throw new RuntimeException("Email address cannot be changed for your role");
+                }
+            } else if (!currentProfile.getEmail().equals(updateProfileDTO.getEmail())) {
                 if (profileRepository.findByEmail(updateProfileDTO.getEmail()).isPresent()) {
                     throw new RuntimeException("Email already exists");
                 }

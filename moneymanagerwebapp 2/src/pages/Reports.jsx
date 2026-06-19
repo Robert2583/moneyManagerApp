@@ -3,10 +3,10 @@ import Dashboard from "../components/Dashboard.jsx";
 import { useUser } from "../hooks/useUser.jsx";
 import InfoCard from "../components/InfoCard.jsx";
 import CustomLineChart from "../components/CustomLineChart.jsx";
-import { Coins, Wallet, WalletCards } from "lucide-react";
+import { Coins, Download, Wallet, WalletCards } from "lucide-react";
 import { addThousandsSeparator, prepareIncomeLineChartData } from "../util/util.js";
 import axiosConfig from "../util/axiosConfig.jsx";
-import { API_ENDPOINTS } from "../util/apiEndpoints.js";
+import { API_ENDPOINTS, BASE_URL } from "../util/apiEndpoints.js";
 import toast from "react-hot-toast";
 
 const PERIODS = ["daily", "weekly", "monthly", "yearly"];
@@ -16,6 +16,7 @@ const Reports = () => {
     const [period, setPeriod] = useState("monthly");
     const [report, setReport] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [downloading, setDownloading] = useState(false);
 
     const fetchReport = async (selectedPeriod) => {
         if (loading) return;
@@ -37,14 +38,37 @@ const Reports = () => {
         fetchReport(period);
     }, [period]);
 
+    const handleDownload = async () => {
+        setDownloading(true);
+        try {
+            const response = await axiosConfig.get(API_ENDPOINTS.REPORT_EXCEL_DOWNLOAD(period), {
+                responseType: "blob",
+            });
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", `report_${period}.xlsx`);
+            document.body.appendChild(link);
+            link.click();
+            link.parentNode.removeChild(link);
+            window.URL.revokeObjectURL(url);
+            toast.success("Report downloaded successfully");
+        } catch (error) {
+            console.error("Download failed:", error);
+            toast.error("Failed to download report");
+        } finally {
+            setDownloading(false);
+        }
+    };
+
     const incomeChartData = prepareIncomeLineChartData(report?.incomes || []);
     const expenseChartData = prepareIncomeLineChartData(report?.expenses || []);
 
     return (
         <Dashboard activeMenu="Reports">
             <div className="my-5 mx-auto">
-                {/* Period selector */}
-                <div className="flex items-center gap-2 mb-6">
+                {/* Period selector + download button */}
+                <div className="flex items-center gap-2 mb-6 flex-wrap">
                     {PERIODS.map((p) => (
                         <button
                             key={p}
@@ -58,11 +82,21 @@ const Reports = () => {
                             {p}
                         </button>
                     ))}
-                    {report && (
-                        <span className="ml-auto text-xs text-gray-500">
-                            {report.startDate} – {report.endDate}
-                        </span>
-                    )}
+                    <div className="ml-auto flex items-center gap-3">
+                        {report && (
+                            <span className="text-xs text-gray-500">
+                                {report.startDate} – {report.endDate}
+                            </span>
+                        )}
+                        <button
+                            onClick={handleDownload}
+                            disabled={downloading || !report}
+                            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-purple-800 text-white hover:bg-purple-900 disabled:opacity-50 transition-colors"
+                        >
+                            <Download className="w-4 h-4" />
+                            {downloading ? "Downloading…" : "Export Excel"}
+                        </button>
+                    </div>
                 </div>
 
                 {loading ? (

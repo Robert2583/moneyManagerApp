@@ -37,8 +37,11 @@ public class SecurityConfig {
         httpSecurity.cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
+                        // Public self-registration disabled — all accounts are admin-created
+                        .requestMatchers(HttpMethod.POST, "/register").denyAll()
+
                         // Public endpoints
-                        .requestMatchers("/status", "/health", "/register", "/activate",
+                        .requestMatchers("/status", "/health", "/activate",
                                 "/login", "/contact", "/password/**").permitAll()
 
                         // Categories: read is open to any authenticated user; write is ADMIN only

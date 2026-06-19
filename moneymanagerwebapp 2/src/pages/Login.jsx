@@ -1,5 +1,5 @@
 import {useContext, useState} from "react";
-import {Link, useNavigate} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 import {assets} from "../assets/assets.js";
 import Input from "../components/Input.jsx";
 import {validateEmail} from "../util/validation.js";
@@ -122,10 +122,6 @@ const Login = () => {
                                 ):("LOGIN")}
                             </button>
 
-                            <p className="text-sm text-slate-800 text-center mt-6">
-                                Don't have an account?
-                                <Link to="/signup" className="font-medium text-primary underline hover:text-primary-dark transition-colors">Signup</Link>
-                            </p>
                         </form>
                     </div>
                 </div>

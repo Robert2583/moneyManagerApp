@@ -18,6 +18,7 @@ public class AdminUserDTO {
     private String email;
     private UserRole role;
     private Boolean isActive;
+    private Boolean pendingActivation;
     private String profileImageUrl;
     private LocalDateTime createdAt;
 }

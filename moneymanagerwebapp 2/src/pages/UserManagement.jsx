@@ -5,7 +5,7 @@ import Modal from "../components/Modal.jsx";
 import CreateUserForm from "../components/CreateUserForm.jsx";
 import DeleteAlert from "../components/DeleteAlert.jsx";
 import Input from "../components/Input.jsx";
-import { Plus, LoaderCircle } from "lucide-react";
+import { Plus, LoaderCircle, KeyRound, RefreshCw } from "lucide-react";
 import axiosConfig from "../util/axiosConfig.jsx";
 import { API_ENDPOINTS } from "../util/apiEndpoints.js";
 import toast from "react-hot-toast";
@@ -29,36 +29,58 @@ const roleBadge = (role) => {
     );
 };
 
+const statusBadge = (isActive, isPending) => {
+    if (isPending) {
+        return (
+            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700">
+                Pending OTP
+            </span>
+        );
+    }
+    return (
+        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${isActive ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-600"}`}>
+            {isActive ? "Active" : "Inactive"}
+        </span>
+    );
+};
+
 const UserManagement = () => {
     useUser();
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(false);
 
     const [showCreateModal, setShowCreateModal] = useState(false);
+
+    // OTP verification modal
+    const [otpModal, setOtpModal] = useState({ show: false, user: null });
+    const [otpValue, setOtpValue] = useState("");
+    const [otpLoading, setOtpLoading] = useState(false);
+    const [resendingOtp, setResendingOtp] = useState(false);
+
+    // Edit role modal
     const [editRoleModal, setEditRoleModal] = useState({ show: false, user: null });
-    const [deleteModal, setDeleteModal] = useState({ show: false, userId: null });
     const [selectedRole, setSelectedRole] = useState("STAFF");
     const [savingRole, setSavingRole] = useState(false);
+
+    // Delete modal
+    const [deleteModal, setDeleteModal] = useState({ show: false, userId: null });
 
     const fetchUsers = async () => {
         if (loading) return;
         setLoading(true);
         try {
             const response = await axiosConfig.get(API_ENDPOINTS.GET_ALL_USERS);
-            if (response.status === 200) {
-                setUsers(response.data);
-            }
+            if (response.status === 200) setUsers(response.data);
         } catch (error) {
-            console.error("Failed to fetch users:", error);
             toast.error(error.response?.data?.message || "Failed to load users");
         } finally {
             setLoading(false);
         }
     };
 
-    useEffect(() => {
-        fetchUsers();
-    }, []);
+    useEffect(() => { fetchUsers(); }, []);
+
+    // ── Create user ────────────────────────────────────────────────────────────
 
     const handleCreateUser = async (form) => {
         const { fullName, email, password, role } = form;
@@ -66,14 +88,56 @@ const UserManagement = () => {
         if (!email.trim() || !email.includes("@")) { toast.error("Valid email is required"); return; }
         if (!password || password.length < 8) { toast.error("Password must be at least 8 characters"); return; }
         try {
-            await axiosConfig.post(API_ENDPOINTS.CREATE_USER, { fullName, email, password, role });
-            toast.success("User created successfully");
+            const res = await axiosConfig.post(API_ENDPOINTS.CREATE_USER, form);
+            toast.success("User created — OTP sent to their email");
             setShowCreateModal(false);
             fetchUsers();
+            // Immediately open the OTP entry modal for the just-created user
+            setOtpValue("");
+            setOtpModal({ show: true, user: res.data });
         } catch (error) {
             toast.error(error.response?.data?.message || "Failed to create user");
         }
     };
+
+    // ── OTP verification ───────────────────────────────────────────────────────
+
+    const openOtpModal = (user) => {
+        setOtpValue("");
+        setOtpModal({ show: true, user });
+    };
+
+    const handleVerifyOtp = async () => {
+        if (!otpValue.trim() || otpValue.length !== 6) {
+            toast.error("Please enter the 6-digit OTP");
+            return;
+        }
+        setOtpLoading(true);
+        try {
+            await axiosConfig.post(API_ENDPOINTS.VERIFY_OTP(otpModal.user.id), { otp: otpValue });
+            toast.success(`${otpModal.user.fullName} is now active`);
+            setOtpModal({ show: false, user: null });
+            fetchUsers();
+        } catch (error) {
+            toast.error(error.response?.data?.message || "OTP verification failed");
+        } finally {
+            setOtpLoading(false);
+        }
+    };
+
+    const handleResendOtp = async () => {
+        setResendingOtp(true);
+        try {
+            await axiosConfig.post(API_ENDPOINTS.RESEND_OTP(otpModal.user.id));
+            toast.success("New OTP sent to user's email");
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Failed to resend OTP");
+        } finally {
+            setResendingOtp(false);
+        }
+    };
+
+    // ── Edit role ──────────────────────────────────────────────────────────────
 
     const openEditRole = (user) => {
         setSelectedRole(user.role);
@@ -94,6 +158,8 @@ const UserManagement = () => {
         }
     };
 
+    // ── Toggle status ──────────────────────────────────────────────────────────
+
     const handleToggleStatus = async (user) => {
         try {
             await axiosConfig.put(API_ENDPOINTS.TOGGLE_USER_STATUS(user.id));
@@ -103,6 +169,8 @@ const UserManagement = () => {
             toast.error(error.response?.data?.message || "Failed to toggle status");
         }
     };
+
+    // ── Delete ─────────────────────────────────────────────────────────────────
 
     const handleDelete = async () => {
         try {
@@ -159,29 +227,39 @@ const UserManagement = () => {
                                                 <td className="px-5 py-3 font-medium text-gray-800">{u.fullName}</td>
                                                 <td className="px-5 py-3 text-gray-600">{u.email}</td>
                                                 <td className="px-5 py-3">{roleBadge(u.role)}</td>
+                                                <td className="px-5 py-3">{statusBadge(u.isActive, u.pendingActivation)}</td>
                                                 <td className="px-5 py-3">
-                                                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${u.isActive ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-600"}`}>
-                                                        {u.isActive ? "Active" : "Inactive"}
-                                                    </span>
-                                                </td>
-                                                <td className="px-5 py-3">
-                                                    <div className="flex items-center gap-2">
-                                                        <button
-                                                            onClick={() => openEditRole(u)}
-                                                            className="text-xs px-3 py-1 rounded-lg border border-purple-300 text-purple-700 hover:bg-purple-50 transition-colors"
-                                                        >
-                                                            Edit Role
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleToggleStatus(u)}
-                                                            className={`text-xs px-3 py-1 rounded-lg border transition-colors ${
-                                                                u.isActive
-                                                                    ? "border-orange-300 text-orange-700 hover:bg-orange-50"
-                                                                    : "border-green-300 text-green-700 hover:bg-green-50"
-                                                            }`}
-                                                        >
-                                                            {u.isActive ? "Deactivate" : "Activate"}
-                                                        </button>
+                                                    <div className="flex items-center gap-2 flex-wrap">
+                                                        {u.pendingActivation ? (
+                                                            // Pending OTP: show Activate (enter OTP) and Resend OTP
+                                                            <button
+                                                                onClick={() => openOtpModal(u)}
+                                                                className="text-xs px-3 py-1 rounded-lg border border-yellow-400 text-yellow-700 hover:bg-yellow-50 transition-colors flex items-center gap-1"
+                                                            >
+                                                                <KeyRound className="w-3 h-3" />
+                                                                Activate (Enter OTP)
+                                                            </button>
+                                                        ) : (
+                                                            // Normal active/inactive: Edit role + toggle
+                                                            <>
+                                                                <button
+                                                                    onClick={() => openEditRole(u)}
+                                                                    className="text-xs px-3 py-1 rounded-lg border border-purple-300 text-purple-700 hover:bg-purple-50 transition-colors"
+                                                                >
+                                                                    Edit Role
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => handleToggleStatus(u)}
+                                                                    className={`text-xs px-3 py-1 rounded-lg border transition-colors ${
+                                                                        u.isActive
+                                                                            ? "border-orange-300 text-orange-700 hover:bg-orange-50"
+                                                                            : "border-green-300 text-green-700 hover:bg-green-50"
+                                                                    }`}
+                                                                >
+                                                                    {u.isActive ? "Deactivate" : "Activate"}
+                                                                </button>
+                                                            </>
+                                                        )}
                                                         <button
                                                             onClick={() => setDeleteModal({ show: true, userId: u.id })}
                                                             className="text-xs px-3 py-1 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 transition-colors"
@@ -207,6 +285,55 @@ const UserManagement = () => {
                 title="Create New User"
             >
                 <CreateUserForm onCreateUser={handleCreateUser} />
+            </Modal>
+
+            {/* OTP Verification Modal */}
+            <Modal
+                isOpen={otpModal.show}
+                onClose={() => setOtpModal({ show: false, user: null })}
+                title={`Activate — ${otpModal.user?.fullName || ""}`}
+            >
+                <div className="space-y-4">
+                    <p className="text-sm text-gray-600">
+                        A 6-digit OTP was emailed to <span className="font-medium">{otpModal.user?.email}</span>.
+                        Ask the user for the OTP they received, then enter it below.
+                    </p>
+                    <Input
+                        label="6-Digit OTP"
+                        value={otpValue}
+                        onChange={({ target }) => setOtpValue(target.value.replace(/\D/g, "").slice(0, 6))}
+                        placeholder="123456"
+                        type="text"
+                    />
+                    <div className="flex items-center justify-between pt-2">
+                        <button
+                            onClick={handleResendOtp}
+                            disabled={resendingOtp}
+                            className="flex items-center gap-1 text-sm text-purple-700 hover:text-purple-900 disabled:opacity-50"
+                        >
+                            {resendingOtp ? (
+                                <LoaderCircle className="w-4 h-4 animate-spin" />
+                            ) : (
+                                <RefreshCw className="w-4 h-4" />
+                            )}
+                            Resend OTP
+                        </button>
+                        <button
+                            onClick={handleVerifyOtp}
+                            disabled={otpLoading || otpValue.length !== 6}
+                            className="add-btn add-btn-fill flex items-center gap-2 disabled:opacity-50"
+                        >
+                            {otpLoading ? (
+                                <>
+                                    <LoaderCircle className="w-4 h-4 animate-spin" />
+                                    Verifying…
+                                </>
+                            ) : (
+                                "Activate Account"
+                            )}
+                        </button>
+                    </div>
+                </div>
             </Modal>
 
             {/* Edit Role Modal */}

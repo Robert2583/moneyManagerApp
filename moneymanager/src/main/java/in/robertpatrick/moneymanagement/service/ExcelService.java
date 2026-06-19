@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -35,6 +37,71 @@ public class ExcelService {
                         row.createCell(3).setCellValue(income.getAmount() != null ? income.getAmount().doubleValue(): 0);
                         row.createCell(4).setCellValue(income.getDate() != null ? income.getDate().toString(): "N/A");
                     });
+            workbook.write(os);
+        }
+    }
+
+    public void writeReportToExcel(OutputStream os, List<IncomeDTO> incomes, List<ExpenseDTO> expenses,
+                                    String period, LocalDate startDate, LocalDate endDate) throws IOException {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            // Sheet 1: Summary
+            Sheet summary = workbook.createSheet("Summary");
+            String[][] summaryRows = {
+                    {"Report Period", period != null ? period.toUpperCase() : ""},
+                    {"From", startDate != null ? startDate.toString() : ""},
+                    {"To", endDate != null ? endDate.toString() : ""},
+                    {"Total Income", incomes.stream().map(IncomeDTO::getAmount)
+                            .reduce(BigDecimal.ZERO, BigDecimal::add).toPlainString()},
+                    {"Total Expense", expenses.stream().map(ExpenseDTO::getAmount)
+                            .reduce(BigDecimal.ZERO, BigDecimal::add).toPlainString()},
+                    {"Net Balance", incomes.stream().map(IncomeDTO::getAmount)
+                            .reduce(BigDecimal.ZERO, BigDecimal::add)
+                            .subtract(expenses.stream().map(ExpenseDTO::getAmount)
+                                    .reduce(BigDecimal.ZERO, BigDecimal::add))
+                            .toPlainString()},
+            };
+            for (int i = 0; i < summaryRows.length; i++) {
+                Row row = summary.createRow(i);
+                row.createCell(0).setCellValue(summaryRows[i][0]);
+                row.createCell(1).setCellValue(summaryRows[i][1]);
+            }
+
+            // Sheet 2: Incomes
+            Sheet incomeSheet = workbook.createSheet("Incomes");
+            Row incomeHeader = incomeSheet.createRow(0);
+            incomeHeader.createCell(0).setCellValue("S.No");
+            incomeHeader.createCell(1).setCellValue("Name");
+            incomeHeader.createCell(2).setCellValue("Category");
+            incomeHeader.createCell(3).setCellValue("Amount");
+            incomeHeader.createCell(4).setCellValue("Date");
+            IntStream.range(0, incomes.size()).forEach(i -> {
+                IncomeDTO inc = incomes.get(i);
+                Row row = incomeSheet.createRow(i + 1);
+                row.createCell(0).setCellValue(i + 1);
+                row.createCell(1).setCellValue(inc.getName() != null ? inc.getName() : "");
+                row.createCell(2).setCellValue(inc.getCategoryName() != null ? inc.getCategoryName() : "N/A");
+                row.createCell(3).setCellValue(inc.getAmount() != null ? inc.getAmount().doubleValue() : 0);
+                row.createCell(4).setCellValue(inc.getDate() != null ? inc.getDate().toString() : "");
+            });
+
+            // Sheet 3: Expenses
+            Sheet expenseSheet = workbook.createSheet("Expenses");
+            Row expenseHeader = expenseSheet.createRow(0);
+            expenseHeader.createCell(0).setCellValue("S.No");
+            expenseHeader.createCell(1).setCellValue("Name");
+            expenseHeader.createCell(2).setCellValue("Category");
+            expenseHeader.createCell(3).setCellValue("Amount");
+            expenseHeader.createCell(4).setCellValue("Date");
+            IntStream.range(0, expenses.size()).forEach(i -> {
+                ExpenseDTO exp = expenses.get(i);
+                Row row = expenseSheet.createRow(i + 1);
+                row.createCell(0).setCellValue(i + 1);
+                row.createCell(1).setCellValue(exp.getName() != null ? exp.getName() : "");
+                row.createCell(2).setCellValue(exp.getCategoryName() != null ? exp.getCategoryName() : "N/A");
+                row.createCell(3).setCellValue(exp.getAmount() != null ? exp.getAmount().doubleValue() : 0);
+                row.createCell(4).setCellValue(exp.getDate() != null ? exp.getDate().toString() : "");
+            });
+
             workbook.write(os);
         }
     }

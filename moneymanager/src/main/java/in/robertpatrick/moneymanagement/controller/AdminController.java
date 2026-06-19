@@ -2,6 +2,7 @@ package in.robertpatrick.moneymanagement.controller;
 
 import in.robertpatrick.moneymanagement.dto.AdminUserDTO;
 import in.robertpatrick.moneymanagement.dto.CreateUserDTO;
+import in.robertpatrick.moneymanagement.dto.OtpVerifyDTO;
 import in.robertpatrick.moneymanagement.dto.UpdateRoleDTO;
 import in.robertpatrick.moneymanagement.service.AdminService;
 import lombok.RequiredArgsConstructor;
@@ -58,6 +59,25 @@ public class AdminController {
         try {
             adminService.deleteUser(userId);
             return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/{userId}/verify-otp")
+    public ResponseEntity<?> verifyOtp(@PathVariable Long userId,
+                                       @RequestBody OtpVerifyDTO dto) {
+        try {
+            return ResponseEntity.ok(adminService.verifyOtp(userId, dto.getOtp()));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/{userId}/resend-otp")
+    public ResponseEntity<?> resendOtp(@PathVariable Long userId) {
+        try {
+            return ResponseEntity.ok(adminService.resendOtp(userId));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }

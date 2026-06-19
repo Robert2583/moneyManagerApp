@@ -38,6 +38,16 @@ public class ProfileEntity {
     @Column(columnDefinition = "VARCHAR(20) DEFAULT 'STAFF'")
     private UserRole role;
 
+    // OTP-based admin activation fields (null until admin creates user)
+    @Column(columnDefinition = "VARCHAR(255) DEFAULT NULL")
+    private String otpCode;
+
+    @Column(columnDefinition = "DATETIME DEFAULT NULL")
+    private LocalDateTime otpExpiry;
+
+    @Column(columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private Boolean pendingActivation;
+
     @PrePersist
     public void prePersist() {
         if (this.isActive == null) {
@@ -45,6 +55,9 @@ public class ProfileEntity {
         }
         if (this.role == null) {
             this.role = UserRole.STAFF;
+        }
+        if (this.pendingActivation == null) {
+            this.pendingActivation = false;
         }
     }
 

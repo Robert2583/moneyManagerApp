@@ -1,5 +1,7 @@
 import { useState } from "react";
 import Input from "./Input.jsx";
+import ProfilePhotoSelector from "./ProfilePhotoSelector.jsx";
+import uploadProfileImage from "../util/uploadProfileImage.js";
 import { LoaderCircle } from "lucide-react";
 
 const ROLE_OPTIONS = [
@@ -15,6 +17,7 @@ const CreateUserForm = ({ onCreateUser }) => {
         password: "",
         role: "STAFF",
     });
+    const [profilePhoto, setProfilePhoto] = useState(null);
     const [loading, setLoading] = useState(false);
 
     const handleChange = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
@@ -22,7 +25,11 @@ const CreateUserForm = ({ onCreateUser }) => {
     const handleSubmit = async () => {
         setLoading(true);
         try {
-            await onCreateUser(form);
+            let profileImageUrl = "";
+            if (profilePhoto) {
+                profileImageUrl = await uploadProfileImage(profilePhoto);
+            }
+            await onCreateUser({ ...form, profileImageUrl });
         } finally {
             setLoading(false);
         }
@@ -30,6 +37,9 @@ const CreateUserForm = ({ onCreateUser }) => {
 
     return (
         <div>
+            <div className="flex justify-center mb-4">
+                <ProfilePhotoSelector image={profilePhoto} setImage={setProfilePhoto} />
+            </div>
             <Input
                 label="Full Name"
                 value={form.fullName}
@@ -45,7 +55,7 @@ const CreateUserForm = ({ onCreateUser }) => {
                 type="text"
             />
             <Input
-                label="Password"
+                label="Initial Password"
                 value={form.password}
                 onChange={({ target }) => handleChange("password", target.value)}
                 placeholder="Minimum 8 characters"
@@ -58,11 +68,14 @@ const CreateUserForm = ({ onCreateUser }) => {
                 isSelect={true}
                 options={ROLE_OPTIONS}
             />
-            <div className="flex justify-end mt-6">
+            <p className="text-xs text-gray-500 mt-1 mb-4">
+                A 6-digit OTP will be emailed to the user. Give the OTP to the admin to complete activation.
+            </p>
+            <div className="flex justify-end">
                 <button
                     onClick={handleSubmit}
                     disabled={loading}
-                    className="add-btn add-btn-fill"
+                    className="add-btn add-btn-fill flex items-center gap-2"
                 >
                     {loading ? (
                         <>
@@ -70,7 +83,7 @@ const CreateUserForm = ({ onCreateUser }) => {
                             Creating…
                         </>
                     ) : (
-                        "Create User"
+                        "Create User & Send OTP"
                     )}
                 </button>
             </div>
