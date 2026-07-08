@@ -169,7 +169,7 @@ const Features = () => {
                             Why Choose Money Management System?
                         </h2>
                         <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                            Built with your financial success in mind.
+                            Built with your business financial success in mind.
                         </p>
                     </div>
 
@@ -195,14 +195,14 @@ const Features = () => {
             <section className="py-16 md:py-24 bg-gradient-to-r from-purple-600 to-blue-600">
                 <div className="container mx-auto px-4 text-center">
                     <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
-                        Ready to Take Control of Your Finances?
+                        Ready to Take Control of Your Business Finances?
                     </h2>
                     <p className="text-lg text-purple-100 mb-8 max-w-2xl mx-auto">
                         Join thousands of users who are already managing their money smarter with our platform.
                     </p>
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
                         <a
-                            href="/signup"
+                            href="/login"
                             className="bg-white text-purple-600 px-8 py-3 rounded-lg font-semibold text-lg hover:bg-gray-100 transition-colors shadow-lg"
                         >
                             Get Started Free
