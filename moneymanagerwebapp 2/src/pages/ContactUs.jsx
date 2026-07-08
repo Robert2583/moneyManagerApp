@@ -2,7 +2,7 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {assets} from "../assets/assets.js";
 import Input from "../components/Input.jsx";
-import {validateEmail} from "../util/validation.js";
+import {validateEmail, validateTanzaniaPhone} from "../util/validation.js";
 import axiosConfig from "../util/axiosConfig.jsx";
 import {API_ENDPOINTS} from "../util/apiEndpoints.js";
 import {LoaderCircle, Mail, MessageSquare, Phone, User} from "lucide-react";
@@ -33,8 +33,8 @@ const ContactUs = () => {
             return;
         }
 
-        if (!phone.trim()) {
-            setError("Please enter your phone number");
+        if (!validateTanzaniaPhone(phone)) {
+            setError("Please enter a valid Tanzanian phone number (e.g. 0741058383 or +255741058383)");
             setIsLoading(false);
             return;
         }
@@ -112,11 +112,8 @@ const ContactUs = () => {
                                 value={phone}
                                 onChange={(e) => setPhone(e.target.value)}
                                 label="Phone Number"
-                                placeholder="+255 (741) 058-383"
+                                placeholder="0741058383 or +255741058383"
                                 type="tel"
-                                pattern="^(\+255|0)(6|7)[0-9]{8}$"
-                                title="Enter a valid phone number (e.g., 0741058383 or +255741058383)"
-                                required
                             />
 
                             <div className="mb-4">
