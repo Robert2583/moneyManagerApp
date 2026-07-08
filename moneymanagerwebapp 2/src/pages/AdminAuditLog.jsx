@@ -164,7 +164,7 @@ const AdminAuditLog = () => {
                     <table className="min-w-full divide-y divide-gray-200 text-sm">
                         <thead className="bg-gray-50">
                             <tr>
-                                {["Timestamp", "Actor", "Role", "Action", "Target", "Description", "IP"].map(h => (
+                                {["Timestamp", "Actor", "Role", "Action", "Description", "IP"].map(h => (
                                     <th key={h} className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
                                         {h}
                                     </th>
@@ -198,12 +198,7 @@ const AdminAuditLog = () => {
                                             {log.action?.replace(/_/g, " ")}
                                         </span>
                                     </td>
-                                    <td className="px-4 py-3 whitespace-nowrap text-gray-600">
-                                        {log.targetType
-                                            ? `${log.targetType}${log.targetId ? ` #${log.targetId}` : ""}`
-                                            : "—"}
-                                    </td>
-                                    <td className="px-4 py-3 text-gray-600 max-w-xs truncate" title={log.description}>
+                                    <td className="px-4 py-3 text-gray-600 max-w-sm" title={log.description}>
                                         {log.description || "—"}
                                     </td>
                                     <td className="px-4 py-3 whitespace-nowrap text-gray-500">
