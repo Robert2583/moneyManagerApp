@@ -29,7 +29,24 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (!profileRepository.existsByRole(UserRole.ADMIN)) {
+        // Ensure the designated admin email always has ADMIN role and is active.
+        // This repairs rows where is_active was NULL (from schema migrations) or role was reset.
+        profileRepository.findByEmail(adminEmail).ifPresentOrElse(existing -> {
+            boolean needsSave = false;
+            if (existing.getRole() != UserRole.ADMIN) {
+                existing.setRole(UserRole.ADMIN);
+                needsSave = true;
+            }
+            if (!Boolean.TRUE.equals(existing.getIsActive())) {
+                existing.setIsActive(true);
+                needsSave = true;
+            }
+            if (needsSave) {
+                profileRepository.save(existing);
+                log.info("Repaired admin account: {} (role/isActive corrected)", adminEmail);
+            }
+        }, () -> {
+            // No account with this email — create it fresh
             ProfileEntity admin = ProfileEntity.builder()
                     .fullName(adminFullName)
                     .email(adminEmail)
@@ -39,6 +56,15 @@ public class DataInitializer implements CommandLineRunner {
                     .build();
             profileRepository.save(admin);
             log.info("Seeded default admin account: {}", adminEmail);
+        });
+
+        // Also patch any user whose is_active was left NULL by an earlier migration.
+        int patched = profileRepository.findAll().stream()
+                .filter(p -> p.getIsActive() == null)
+                .mapToInt(p -> { p.setIsActive(true); profileRepository.save(p); return 1; })
+                .sum();
+        if (patched > 0) {
+            log.info("Patched {} user(s) with NULL is_active → true", patched);
         }
     }
 }
