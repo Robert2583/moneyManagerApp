@@ -75,19 +75,44 @@ const ContactUs = () => {
     }
 
     return (
-        <div className="h-screen w-full flex flex-col">
+        <div className="min-h-screen w-full flex flex-col">
             <Header />
             <div className="flex-grow w-full relative flex items-center justify-center overflow-hidden">
-                <img src={assets.login_image} alt="Background" className="absolute inset-0 w-full h-full object-cover filter blur-sm" />
+                {/* Background image — unchanged */}
+                <img src={assets.login_image} alt="Background" className="absolute inset-0 w-full h-full object-cover" />
+
+                {/* Deep purple gradient overlay */}
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-950/85 via-purple-900/75 to-violet-950/85" />
+
+                {/* Decorative glow orbs */}
+                <div className="absolute top-1/4 -left-16 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute bottom-1/4 -right-16 w-96 h-96 bg-violet-600/20 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-800/10 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="relative z-10 w-full max-w-2xl px-6 py-8">
-                    <div className="bg-white bg-opacity-95 backdrop-blur-sm rounded-lg shadow-2xl p-8">
+                    {/* Brand mark above card */}
+                    <div className="flex flex-col items-center mb-7">
+                        <div className="relative mb-3">
+                            <div className="absolute inset-0 bg-purple-400/40 rounded-2xl blur-md" />
+                            <div className="relative bg-gradient-to-br from-purple-600 to-violet-700 p-3 rounded-2xl shadow-lg shadow-purple-900/60">
+                                <img src={assets.logo} alt="logo" className="h-8 w-8 brightness-0 invert" />
+                            </div>
+                        </div>
+                        <h2 className="text-white text-lg font-bold tracking-tight">Money Management System</h2>
+                        <p className="text-purple-300 text-xs mt-1">We're here to help you</p>
+                    </div>
+
+                    {/* Card */}
+                    <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl shadow-purple-950/60 p-8 border border-white/60">
+                        {/* Purple accent bar */}
+                        <div className="w-10 h-1 bg-gradient-to-r from-purple-600 to-violet-500 rounded-full mx-auto mb-6" />
+
                         <div className="text-center mb-8">
-                            <h3 className="text-3xl font-semibold text-black mb-2">
+                            <h3 className="text-2xl font-semibold text-gray-800 mb-1">
                                 Contact Us
                             </h3>
-                            <p className="text-sm text-slate-700">
-                                Have questions? We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+                            <p className="text-sm text-gray-500">
+                                Have questions? Send us a message and we'll respond as soon as possible.
                             </p>
                         </div>
 
@@ -129,14 +154,14 @@ const ContactUs = () => {
                             </div>
 
                             {error && (
-                                <p className="text-red-800 text-sm text-center bg-red-50 p-2 rounded">
+                                <p className="text-red-800 text-sm text-center bg-red-50 p-2 rounded-lg">
                                     {error}
                                 </p>
                             )}
 
-                            <button 
-                                disabled={isLoading} 
-                                className={`btn-primary w-full py-3 text-lg font-medium flex items-center justify-center gap-2 ${isLoading ? 'opacity-60 cursor-not-allowed': ''}`} 
+                            <button
+                                disabled={isLoading}
+                                className={`btn-primary w-full py-3 text-lg font-medium flex items-center justify-center gap-2 ${isLoading ? 'opacity-60 cursor-not-allowed' : ''}`}
                                 type="submit"
                             >
                                 {isLoading ? (
@@ -144,10 +169,10 @@ const ContactUs = () => {
                                         <LoaderCircle className="animate-spin w-5 h-5" />
                                         Sending...
                                     </>
-                                ):("Send Message")}
+                                ) : ("Send Message")}
                             </button>
 
-                            <p className="text-sm text-slate-800 text-center mt-6">
+                            <p className="text-sm text-gray-500 text-center mt-4">
                                 Want to explore our features?{" "}
                                 <Link to="/home" className="font-medium text-purple-600 underline hover:text-purple-800 transition-colors">
                                     Back to Home
