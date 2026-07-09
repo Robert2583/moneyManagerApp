@@ -5,7 +5,7 @@ import Modal from "../components/Modal.jsx";
 import CreateUserForm from "../components/CreateUserForm.jsx";
 import DeleteAlert from "../components/DeleteAlert.jsx";
 import Input from "../components/Input.jsx";
-import { Plus, LoaderCircle, KeyRound, RefreshCw } from "lucide-react";
+import { Plus, LoaderCircle, KeyRound, RefreshCw, Pencil, Trash2, ToggleLeft, ToggleRight, Users } from "lucide-react";
 import axiosConfig from "../util/axiosConfig.jsx";
 import { API_ENDPOINTS } from "../util/apiEndpoints.js";
 import toast from "react-hot-toast";
@@ -188,10 +188,13 @@ const UserManagement = () => {
             <div className="my-5 mx-auto">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-xl font-semibold text-gray-800">User Management</h2>
+                    <div>
+                        <h2 className="text-xl font-bold text-gray-800">User Management</h2>
+                        <p className="text-sm text-gray-500 mt-0.5">{users.length} {users.length === 1 ? "user" : "users"} registered</p>
+                    </div>
                     <button
                         onClick={() => setShowCreateModal(true)}
-                        className="add-btn add-btn-fill flex items-center gap-2"
+                        className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-700 to-violet-600 text-white text-sm font-semibold rounded-xl shadow-md shadow-purple-200 hover:from-purple-800 hover:to-violet-700 transition-all"
                     >
                         <Plus className="w-4 h-4" />
                         <span className="hidden sm:inline">Add User</span>
@@ -206,7 +209,7 @@ const UserManagement = () => {
                 ) : (
                     <>
                         {/* ── Desktop table (md+) ── */}
-                        <div className="hidden md:block bg-white rounded-2xl shadow-md shadow-gray-100 border border-gray-200/50 overflow-hidden">
+                        <div className="hidden md:block rounded-2xl overflow-hidden shadow-lg shadow-purple-100 border border-purple-100">
                             <div className="overflow-x-auto">
                                 <table className="w-full text-sm">
                                     <thead>
@@ -218,10 +221,13 @@ const UserManagement = () => {
                                             <th className="text-center px-5 py-3 font-medium text-gray-600">Actions</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
+                                    <tbody className="bg-white divide-y divide-purple-50">
                                         {users.length === 0 ? (
                                             <tr>
-                                                <td colSpan={5} className="text-center py-12 text-gray-400">No users found</td>
+                                                <td colSpan={5} className="text-center py-16 text-gray-400">
+                                                    <Users className="w-10 h-10 mx-auto mb-2 text-purple-200" />
+                                                    No users found
+                                                </td>
                                             </tr>
                                         ) : (
                                             users.map((u) => (
@@ -230,40 +236,44 @@ const UserManagement = () => {
                                                     <td className="px-5 py-3 text-gray-600 text-center">{u.email}</td>
                                                     <td className="px-5 py-3 text-center">{roleBadge(u.role)}</td>
                                                     <td className="px-5 py-3 text-center">{statusBadge(u.isActive, u.pendingActivation)}</td>
-                                                    <td className="px-5 py-3">
+                                                    <td className="px-5 py-4">
                                                         <div className="flex items-center justify-center gap-2 flex-wrap">
                                                             {u.pendingActivation ? (
                                                                 <button
                                                                     onClick={() => openOtpModal(u)}
-                                                                    className="text-xs px-3 py-1 rounded-lg border border-yellow-400 text-yellow-700 hover:bg-yellow-50 transition-colors flex items-center gap-1"
+                                                                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-yellow-50 border border-yellow-300 text-yellow-700 hover:bg-yellow-100 transition-colors font-medium"
                                                                 >
                                                                     <KeyRound className="w-3 h-3" />
-                                                                    Activate (Enter OTP)
+                                                                    Enter OTP
                                                                 </button>
                                                             ) : (
                                                                 <>
                                                                     <button
                                                                         onClick={() => openEditRole(u)}
-                                                                        className="text-xs px-3 py-1 rounded-lg border border-purple-300 text-purple-700 hover:bg-purple-50 transition-colors"
+                                                                        className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-700 hover:bg-purple-100 transition-colors font-medium"
                                                                     >
+                                                                        <Pencil className="w-3 h-3" />
                                                                         Edit Role
                                                                     </button>
                                                                     <button
                                                                         onClick={() => handleToggleStatus(u)}
-                                                                        className={`text-xs px-3 py-1 rounded-lg border transition-colors ${
+                                                                        className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors font-medium ${
                                                                             u.isActive
-                                                                                ? "border-orange-300 text-orange-700 hover:bg-orange-50"
-                                                                                : "border-green-300 text-green-700 hover:bg-green-50"
+                                                                                ? "bg-orange-50 border-orange-200 text-orange-700 hover:bg-orange-100"
+                                                                                : "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100"
                                                                         }`}
                                                                     >
-                                                                        {u.isActive ? "Deactivate" : "Activate"}
+                                                                        {u.isActive
+                                                                            ? <><ToggleLeft className="w-3 h-3" /> Deactivate</>
+                                                                            : <><ToggleRight className="w-3 h-3" /> Activate</>}
                                                                     </button>
                                                                 </>
                                                             )}
                                                             <button
                                                                 onClick={() => setDeleteModal({ show: true, userId: u.id })}
-                                                                className="text-xs px-3 py-1 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 transition-colors"
+                                                                className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 transition-colors font-medium"
                                                             >
+                                                                <Trash2 className="w-3 h-3" />
                                                                 Delete
                                                             </button>
                                                         </div>
@@ -279,55 +289,65 @@ const UserManagement = () => {
                         {/* ── Mobile cards (< md) ── */}
                         <div className="md:hidden space-y-3">
                             {users.length === 0 ? (
-                                <p className="text-center py-12 text-gray-400">No users found</p>
+                                <div className="text-center py-16 text-gray-400">
+                                    <Users className="w-10 h-10 mx-auto mb-2 text-purple-200" />
+                                    No users found
+                                </div>
                             ) : (
                                 users.map((u) => (
-                                    <div key={u.id} className="bg-white rounded-xl shadow-sm border border-gray-200/50 p-4">
-                                        <div className="flex items-start justify-between gap-2 mb-3">
-                                            <div className="min-w-0">
-                                                <p className="font-semibold text-gray-800 truncate">{u.fullName}</p>
-                                                <p className="text-xs text-gray-500 truncate">{u.email}</p>
+                                    <div key={u.id} className="bg-white rounded-xl shadow-sm border border-purple-100 overflow-hidden">
+                                        <div className="h-1 bg-gradient-to-r from-purple-700 to-violet-600" />
+                                        <div className="p-4">
+                                            <div className="flex items-start justify-between gap-2 mb-3">
+                                                <div className="min-w-0">
+                                                    <p className="font-semibold text-gray-800 truncate">{u.fullName}</p>
+                                                    <p className="text-xs text-gray-500 truncate">{u.email}</p>
+                                                </div>
+                                                <div className="flex flex-col items-end gap-1 shrink-0">
+                                                    {roleBadge(u.role)}
+                                                    {statusBadge(u.isActive, u.pendingActivation)}
+                                                </div>
                                             </div>
-                                            <div className="flex flex-col items-end gap-1 shrink-0">
-                                                {roleBadge(u.role)}
-                                                {statusBadge(u.isActive, u.pendingActivation)}
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
-                                            {u.pendingActivation ? (
+                                            <div className="flex flex-wrap gap-2 pt-3 border-t border-purple-50">
+                                                {u.pendingActivation ? (
+                                                    <button
+                                                        onClick={() => openOtpModal(u)}
+                                                        className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-yellow-50 border border-yellow-300 text-yellow-700 hover:bg-yellow-100 transition-colors font-medium"
+                                                    >
+                                                        <KeyRound className="w-3 h-3" />
+                                                        Enter OTP
+                                                    </button>
+                                                ) : (
+                                                    <>
+                                                        <button
+                                                            onClick={() => openEditRole(u)}
+                                                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-700 hover:bg-purple-100 transition-colors font-medium"
+                                                        >
+                                                            <Pencil className="w-3 h-3" />
+                                                            Edit Role
+                                                        </button>
+                                                        <button
+                                                            onClick={() => handleToggleStatus(u)}
+                                                            className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors font-medium ${
+                                                                u.isActive
+                                                                    ? "bg-orange-50 border-orange-200 text-orange-700 hover:bg-orange-100"
+                                                                    : "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100"
+                                                            }`}
+                                                        >
+                                                            {u.isActive
+                                                                ? <><ToggleLeft className="w-3 h-3" /> Deactivate</>
+                                                                : <><ToggleRight className="w-3 h-3" /> Activate</>}
+                                                        </button>
+                                                    </>
+                                                )}
                                                 <button
-                                                    onClick={() => openOtpModal(u)}
-                                                    className="text-xs px-3 py-1.5 rounded-lg border border-yellow-400 text-yellow-700 hover:bg-yellow-50 transition-colors flex items-center gap-1"
+                                                    onClick={() => setDeleteModal({ show: true, userId: u.id })}
+                                                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 transition-colors font-medium"
                                                 >
-                                                    <KeyRound className="w-3 h-3" />
-                                                    Activate (Enter OTP)
+                                                    <Trash2 className="w-3 h-3" />
+                                                    Delete
                                                 </button>
-                                            ) : (
-                                                <>
-                                                    <button
-                                                        onClick={() => openEditRole(u)}
-                                                        className="text-xs px-3 py-1.5 rounded-lg border border-purple-300 text-purple-700 hover:bg-purple-50 transition-colors"
-                                                    >
-                                                        Edit Role
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleToggleStatus(u)}
-                                                        className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${
-                                                            u.isActive
-                                                                ? "border-orange-300 text-orange-700 hover:bg-orange-50"
-                                                                : "border-green-300 text-green-700 hover:bg-green-50"
-                                                        }`}
-                                                    >
-                                                        {u.isActive ? "Deactivate" : "Activate"}
-                                                    </button>
-                                                </>
-                                            )}
-                                            <button
-                                                onClick={() => setDeleteModal({ show: true, userId: u.id })}
-                                                className="text-xs px-3 py-1.5 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 transition-colors"
-                                            >
-                                                Delete
-                                            </button>
+                                            </div>
                                         </div>
                                     </div>
                                 ))

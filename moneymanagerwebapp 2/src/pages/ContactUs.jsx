@@ -76,18 +76,18 @@ const ContactUs = () => {
 
     return (
         <div className="min-h-screen w-full flex flex-col">
-            <Header />
+            <Header colorScheme="teal" />
             <div className="flex-grow w-full relative flex items-center justify-center overflow-hidden">
                 {/* Background image — unchanged */}
                 <img src={assets.login_image} alt="Background" className="absolute inset-0 w-full h-full object-cover" />
 
-                {/* Deep purple gradient overlay */}
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-950/85 via-purple-900/75 to-violet-950/85" />
+                {/* Teal gradient overlay */}
+                <div className="absolute inset-0 bg-gradient-to-br from-teal-950/85 via-teal-900/75 to-teal-950/85" />
 
                 {/* Decorative glow orbs */}
-                <div className="absolute top-1/4 -left-16 w-80 h-80 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute bottom-1/4 -right-16 w-96 h-96 bg-violet-600/20 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-800/10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute top-1/4 -left-16 w-80 h-80 bg-teal-500/20 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute bottom-1/4 -right-16 w-96 h-96 bg-teal-600/20 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-teal-800/10 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="relative z-10 w-full max-w-2xl px-6 py-8">
                     {/* Brand mark above card */}
@@ -99,13 +99,13 @@ const ContactUs = () => {
                             </div>
                         </div>
                         <h2 className="text-white text-lg font-bold tracking-tight">Money Management System</h2>
-                        <p className="text-purple-300 text-xs mt-1">We're here to help you</p>
+                        <p className="text-teal-300 text-xs mt-1">We're here to help you</p>
                     </div>
 
                     {/* Card */}
-                    <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl shadow-purple-950/60 p-8 border border-white/60">
-                        {/* Purple accent bar */}
-                        <div className="w-10 h-1 bg-gradient-to-r from-purple-600 to-violet-500 rounded-full mx-auto mb-6" />
+                    <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl shadow-teal-950/60 p-8 border border-white/60">
+                        {/* Teal accent bar */}
+                        <div className="w-10 h-1 bg-gradient-to-r from-teal-500 to-teal-600 rounded-full mx-auto mb-6" />
 
                         <div className="text-center mb-8">
                             <h3 className="text-2xl font-semibold text-gray-800 mb-1">
@@ -174,7 +174,7 @@ const ContactUs = () => {
 
                             <p className="text-sm text-gray-500 text-center mt-4">
                                 Want to explore our features?{" "}
-                                <Link to="/home" className="font-medium text-purple-600 underline hover:text-purple-800 transition-colors">
+                                <Link to="/home" className="font-medium text-teal-600 underline hover:text-teal-800 transition-colors">
                                     Back to Home
                                 </Link>
                             </p>
