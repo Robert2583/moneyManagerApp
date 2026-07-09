@@ -159,13 +159,13 @@ const AdminAuditLog = () => {
                     </div>
                 </div>
 
-                {/* Table */}
-                <div className="overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
+                {/* ── Desktop table (md+) ── */}
+                <div className="hidden md:block overflow-x-auto rounded-xl border border-gray-200 shadow-sm">
                     <table className="min-w-full divide-y divide-gray-200 text-sm">
                         <thead className="bg-gray-50">
                             <tr>
                                 {["Timestamp", "Actor", "Role", "Action", "Description", "IP"].map(h => (
-                                    <th key={h} className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
+                                    <th key={h} className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">
                                         {h}
                                     </th>
                                 ))}
@@ -174,40 +174,76 @@ const AdminAuditLog = () => {
                         <tbody className="bg-white divide-y divide-gray-100">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={7} className="py-10 text-center text-gray-400">Loading...</td>
+                                    <td colSpan={6} className="py-10 text-center text-gray-400">Loading...</td>
                                 </tr>
                             ) : logs.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className="py-10 text-center text-gray-400">No audit logs found</td>
+                                    <td colSpan={6} className="py-10 text-center text-gray-400">No audit logs found</td>
                                 </tr>
                             ) : logs.map(log => (
                                 <tr key={log.id} className="hover:bg-gray-50">
-                                    <td className="px-4 py-3 whitespace-nowrap text-gray-600">
+                                    <td className="px-4 py-3 whitespace-nowrap text-gray-600 text-center">
                                         {log.timestamp ? new Date(log.timestamp).toLocaleString() : "—"}
                                     </td>
-                                    <td className="px-4 py-3 whitespace-nowrap text-gray-800">
+                                    <td className="px-4 py-3 whitespace-nowrap text-gray-800 text-center">
                                         {log.actorEmail || <span className="text-gray-400 italic">system</span>}
                                     </td>
-                                    <td className="px-4 py-3 whitespace-nowrap">
+                                    <td className="px-4 py-3 whitespace-nowrap text-center">
                                         {log.actorRole
                                             ? <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-700">{log.actorRole}</span>
                                             : "—"}
                                     </td>
-                                    <td className="px-4 py-3 whitespace-nowrap">
+                                    <td className="px-4 py-3 whitespace-nowrap text-center">
                                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${actionBadgeColor(log.action)}`}>
                                             {log.action?.replace(/_/g, " ")}
                                         </span>
                                     </td>
-                                    <td className="px-4 py-3 text-gray-600 max-w-sm" title={log.description}>
+                                    <td className="px-4 py-3 text-gray-600 max-w-sm text-center" title={log.description}>
                                         {log.description || "—"}
                                     </td>
-                                    <td className="px-4 py-3 whitespace-nowrap text-gray-500">
+                                    <td className="px-4 py-3 whitespace-nowrap text-gray-500 text-center">
                                         {log.ipAddress || "—"}
                                     </td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
+                </div>
+
+                {/* ── Mobile cards (< md) ── */}
+                <div className="md:hidden space-y-3">
+                    {loading ? (
+                        <p className="text-center py-10 text-gray-400">Loading...</p>
+                    ) : logs.length === 0 ? (
+                        <p className="text-center py-10 text-gray-400">No audit logs found</p>
+                    ) : logs.map(log => (
+                        <div key={log.id} className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${actionBadgeColor(log.action)}`}>
+                                    {log.action?.replace(/_/g, " ")}
+                                </span>
+                                <span className="text-xs text-gray-400">
+                                    {log.timestamp ? new Date(log.timestamp).toLocaleString() : "—"}
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <span className="text-xs font-medium text-gray-700 truncate">
+                                    {log.actorEmail || <span className="italic text-gray-400">system</span>}
+                                </span>
+                                {log.actorRole && (
+                                    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-700 shrink-0">
+                                        {log.actorRole}
+                                    </span>
+                                )}
+                            </div>
+                            {log.description && (
+                                <p className="text-xs text-gray-600">{log.description}</p>
+                            )}
+                            {log.ipAddress && (
+                                <p className="text-xs text-gray-400">IP: {log.ipAddress}</p>
+                            )}
+                        </div>
+                    ))}
                 </div>
 
                 {/* Pagination */}
