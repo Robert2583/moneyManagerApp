@@ -6,6 +6,7 @@ import in.robertpatrick.moneymanagement.dto.UpdateProfileDTO;
 import in.robertpatrick.moneymanagement.entity.AuditAction;
 import in.robertpatrick.moneymanagement.repository.ProfileRepository;
 import in.robertpatrick.moneymanagement.service.AuditService;
+import in.robertpatrick.moneymanagement.service.EmailService;
 import in.robertpatrick.moneymanagement.service.ProfileService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ public class ProfileController {
 
     private final ProfileService profileService;
     private final AuditService auditService;
+    private final EmailService emailService;
     private final ProfileRepository profileRepository;
 
     @PostMapping("/register")
@@ -95,6 +97,18 @@ public class ProfileController {
                         AuditAction.PASSWORD_CHANGED,
                         "Profile", updatedProfile.getId(),
                         "Password changed via profile settings", null);
+                try {
+                    emailService.sendEmail(
+                            updatedProfile.getEmail(),
+                            "Your Password Has Been Changed - Money Manager",
+                            "Hello " + updatedProfile.getFullName() + ",\n\n" +
+                            "Your password has been successfully changed.\n\n" +
+                            "If you did not make this change, please contact support immediately " +
+                            "as your account may be compromised.\n\n" +
+                            "Best regards,\n" +
+                            "Money Manager Team"
+                    );
+                } catch (Exception ignored) {}
             }
             return ResponseEntity.ok(updatedProfile);
         } catch (Exception e) {

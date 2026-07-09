@@ -80,6 +80,19 @@ public class PasswordResetService {
                 profile.getRole() != null ? profile.getRole().name() : "STAFF",
                 AuditAction.PASSWORD_CHANGED,
                 "Password reset completed via email link");
+
+        try {
+            emailService.sendEmail(
+                    profile.getEmail(),
+                    "Your Password Has Been Reset - Money Manager",
+                    "Hello " + profile.getFullName() + ",\n\n" +
+                    "Your password has been successfully reset.\n\n" +
+                    "If you did not make this change, please contact support immediately " +
+                    "as your account may be compromised.\n\n" +
+                    "Best regards,\n" +
+                    "Money Manager Team"
+            );
+        } catch (Exception ignored) {}
     }
 
     public boolean validateResetToken(String token) {
