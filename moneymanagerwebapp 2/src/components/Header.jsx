@@ -19,8 +19,8 @@ const Header = () => {
                     {/* Logo */}
                     <Link to="/home" className="flex items-center gap-3 group">
                         <div className="relative">
-                            <div className="absolute inset-0 bg-white/20 rounded-xl blur-sm opacity-0 group-hover:opacity-100 transition-opacity" />
-                            <div className="relative bg-white/10 border border-white/20 p-2 rounded-xl">
+                            <div className="absolute inset-0 bg-purple-500 rounded-xl blur-sm opacity-30 group-hover:opacity-50 transition-opacity" />
+                            <div className="relative bg-gradient-to-br from-purple-600 to-violet-700 p-2 rounded-xl shadow-md">
                                 <img src={assets.logo} alt="logo" className="h-7 w-7 brightness-0 invert" />
                             </div>
                         </div>
