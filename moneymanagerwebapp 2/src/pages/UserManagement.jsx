@@ -185,16 +185,16 @@ const UserManagement = () => {
 
     return (
         <Dashboard activeMenu="Users">
-            <div className="my-5 mx-auto">
+            <div className="p-4 sm:p-6">
                 {/* Header */}
-                <div className="flex items-center justify-between mb-6">
-                    <div>
-                        <h2 className="text-xl font-bold text-gray-800">User Management</h2>
-                        <p className="text-sm text-gray-500 mt-0.5">{users.length} {users.length === 1 ? "user" : "users"} registered</p>
+                <div className="flex items-center justify-between gap-3 mb-6">
+                    <div className="min-w-0">
+                        <h2 className="text-lg sm:text-xl font-bold text-gray-800 truncate">User Management</h2>
+                        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">{users.length} {users.length === 1 ? "user" : "users"} registered</p>
                     </div>
                     <button
                         onClick={() => setShowCreateModal(true)}
-                        className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-700 to-violet-600 text-white text-sm font-semibold rounded-xl shadow-md shadow-purple-200 hover:from-purple-800 hover:to-violet-700 transition-all"
+                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-gradient-to-r from-purple-700 to-violet-600 text-white text-sm font-semibold rounded-xl shadow-md shadow-purple-200 hover:from-purple-800 hover:to-violet-700 transition-all shrink-0"
                     >
                         <Plus className="w-4 h-4" />
                         <span className="hidden sm:inline">Add User</span>
@@ -298,21 +298,24 @@ const UserManagement = () => {
                                     <div key={u.id} className="bg-white rounded-xl shadow-sm border border-purple-100 overflow-hidden">
                                         <div className="h-1 bg-gradient-to-r from-purple-700 to-violet-600" />
                                         <div className="p-4">
-                                            <div className="flex items-start justify-between gap-2 mb-3">
-                                                <div className="min-w-0">
-                                                    <p className="font-semibold text-gray-800 truncate">{u.fullName}</p>
-                                                    <p className="text-xs text-gray-500 truncate">{u.email}</p>
+                                            {/* Name / email / badges row */}
+                                            <div className="flex items-start justify-between gap-3 mb-3">
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="font-semibold text-gray-800 truncate text-sm">{u.fullName}</p>
+                                                    <p className="text-xs text-gray-400 truncate mt-0.5">{u.email}</p>
                                                 </div>
                                                 <div className="flex flex-col items-end gap-1 shrink-0">
                                                     {roleBadge(u.role)}
                                                     {statusBadge(u.isActive, u.pendingActivation)}
                                                 </div>
                                             </div>
-                                            <div className="flex flex-wrap gap-2 pt-3 border-t border-purple-50">
+
+                                            {/* Action buttons — each fills equal width */}
+                                            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-purple-50">
                                                 {u.pendingActivation ? (
                                                     <button
                                                         onClick={() => openOtpModal(u)}
-                                                        className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-yellow-50 border border-yellow-300 text-yellow-700 hover:bg-yellow-100 transition-colors font-medium"
+                                                        className="col-span-2 flex items-center justify-center gap-1.5 text-xs px-3 py-2 rounded-lg bg-yellow-50 border border-yellow-300 text-yellow-700 hover:bg-yellow-100 transition-colors font-medium"
                                                     >
                                                         <KeyRound className="w-3 h-3" />
                                                         Enter OTP
@@ -321,14 +324,14 @@ const UserManagement = () => {
                                                     <>
                                                         <button
                                                             onClick={() => openEditRole(u)}
-                                                            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-purple-50 border border-purple-200 text-purple-700 hover:bg-purple-100 transition-colors font-medium"
+                                                            className="flex items-center justify-center gap-1.5 text-xs px-3 py-2 rounded-lg bg-purple-50 border border-purple-200 text-purple-700 hover:bg-purple-100 transition-colors font-medium"
                                                         >
                                                             <Pencil className="w-3 h-3" />
                                                             Edit Role
                                                         </button>
                                                         <button
                                                             onClick={() => handleToggleStatus(u)}
-                                                            className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors font-medium ${
+                                                            className={`flex items-center justify-center gap-1.5 text-xs px-3 py-2 rounded-lg border transition-colors font-medium ${
                                                                 u.isActive
                                                                     ? "bg-orange-50 border-orange-200 text-orange-700 hover:bg-orange-100"
                                                                     : "bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100"
@@ -342,7 +345,7 @@ const UserManagement = () => {
                                                 )}
                                                 <button
                                                     onClick={() => setDeleteModal({ show: true, userId: u.id })}
-                                                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 transition-colors font-medium"
+                                                    className={`${u.pendingActivation ? "" : "col-span-2"} flex items-center justify-center gap-1.5 text-xs px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-red-600 hover:bg-red-100 transition-colors font-medium`}
                                                 >
                                                     <Trash2 className="w-3 h-3" />
                                                     Delete
