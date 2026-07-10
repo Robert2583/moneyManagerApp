@@ -121,9 +121,17 @@ const Menubar = ({ activeMenu }) => {
 
             {/* Mobile side menu */}
             {openSideMenu && (
-                <div className="fixed top-[73px] left-0 right-0 bg-purple-900 border-b border-purple-700 lg:hidden z-20">
-                    <Sidebar activeMenu={activeMenu} />
-                </div>
+                <>
+                    {/* Backdrop — closes drawer on tap */}
+                    <div
+                        className="fixed inset-0 top-[73px] bg-black/40 lg:hidden z-20"
+                        onClick={() => setOpenSideMenu(false)}
+                    />
+                    {/* Drawer — only as wide as the sidebar */}
+                    <div className="fixed top-[73px] left-0 bottom-0 w-64 shadow-xl lg:hidden z-30 overflow-y-auto">
+                        <Sidebar activeMenu={activeMenu} />
+                    </div>
+                </>
             )}
         </div>
     );
