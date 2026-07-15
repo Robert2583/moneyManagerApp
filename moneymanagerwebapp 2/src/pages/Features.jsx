@@ -117,7 +117,7 @@ const Features = () => {
             <section className="bg-gradient-to-br from-purple-50 to-blue-50 py-16 md:py-24">
                 <div className="container mx-auto px-4">
                     <div className="text-center max-w-3xl mx-auto">
-                        <h1 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-6">
+                        <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-gray-900 leading-tight mb-6">
                             Powerful Features for Smart Money Management System
                         </h1>
                         <p className="text-lg md:text-xl text-gray-600">

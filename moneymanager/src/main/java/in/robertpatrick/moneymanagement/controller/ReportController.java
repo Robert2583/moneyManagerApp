@@ -34,34 +34,39 @@ public class ReportController {
 
     @GetMapping
     public ResponseEntity<Map<String, Object>> getReport(
-            @RequestParam(defaultValue = "monthly") String period) {
-        return ResponseEntity.ok(reportService.getReport(period));
+            @RequestParam(defaultValue = "monthly") String period,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate) {
+        return ResponseEntity.ok(reportService.getReport(period, startDate, endDate));
     }
 
     @GetMapping("/export")
     public void exportReport(
             @RequestParam(defaultValue = "monthly") String period,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate,
             HttpServletResponse response,
             HttpServletRequest request) throws IOException {
-        Map<String, Object> report = reportService.getReport(period);
+        Map<String, Object> report = reportService.getReport(period, startDate, endDate);
         @SuppressWarnings("unchecked")
         List<IncomeDTO> incomes = (List<IncomeDTO>) report.get("incomes");
         @SuppressWarnings("unchecked")
         List<ExpenseDTO> expenses = (List<ExpenseDTO>) report.get("expenses");
-        LocalDate startDate = (LocalDate) report.get("startDate");
-        LocalDate endDate = (LocalDate) report.get("endDate");
+        String resolvedPeriod = (String) report.get("period");
+        LocalDate resolvedStartDate = (LocalDate) report.get("startDate");
+        LocalDate resolvedEndDate = (LocalDate) report.get("endDate");
 
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         response.setHeader("Content-Disposition",
-                "attachment; filename=report_" + period + "_" + startDate + ".xlsx");
-        excelService.writeReportToExcel(response.getOutputStream(), incomes, expenses, period, startDate, endDate);
+                "attachment; filename=report_" + resolvedPeriod + "_" + resolvedStartDate + ".xlsx");
+        excelService.writeReportToExcel(response.getOutputStream(), incomes, expenses, resolvedPeriod, resolvedStartDate, resolvedEndDate);
 
         ProfileEntity actor = profileService.getCurrentProfile();
         auditService.log(actor.getId(), actor.getEmail(),
                 actor.getRole() != null ? actor.getRole().name() : "STAFF",
                 AuditAction.REPORT_EXPORTED,
                 "Report", null,
-                "Exported " + period + " report (" + startDate + " to " + endDate + ")",
+                "Exported " + resolvedPeriod + " report (" + resolvedStartDate + " to " + resolvedEndDate + ")",
                 request.getRemoteAddr());
     }
 }

@@ -27,7 +27,7 @@ public class EmailController {
     public ResponseEntity<Void> emailIncomeExcel() throws IOException, MessagingException {
         ProfileEntity profile = profileService.getCurrentProfile();
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        excelService.writeIncomesToExcel(baos, incomeService.getCurrentMonthIncomesForCurrentUser());
+        excelService.writeIncomesToExcel(baos, incomeService.getRecentIncomesForCurrentUser());
         emailService.sendEmailWithAttachment(profile.getEmail(),
                 "Your Income Excel Report",
                 "Attached please find your income report",
@@ -40,7 +40,7 @@ public class EmailController {
     public ResponseEntity<Void> emailExpenseExcel() throws IOException, MessagingException {
         ProfileEntity profile = profileService.getCurrentProfile();
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        excelService.writeExpensesToExcel(baos, expenseService.getCurrentMonthExpensesForCurrentUser());
+        excelService.writeExpensesToExcel(baos, expenseService.getRecentExpensesForCurrentUser());
         emailService.sendEmailWithAttachment(
                 profile.getEmail(),
                 "Your Expense Excel Report",

@@ -25,10 +25,19 @@ public class IncomeService {
     private final ProfileService profileService;
     private final AuditService auditService;
 
+    // How many recent transactions the overview shows (regardless of calendar month)
+    private static final int RECENT_LIMIT = 30;
+
     private boolean isAdmin() {
         return SecurityContextHolder.getContext().getAuthentication()
                 .getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    private boolean isAdminOrManager() {
+        return SecurityContextHolder.getContext().getAuthentication()
+                .getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_MANAGER"));
     }
 
     public IncomeDTO addIncome(IncomeDTO dto) {
@@ -45,17 +54,14 @@ public class IncomeService {
         return toDTO(newIncome);
     }
 
-    public List<IncomeDTO> getCurrentMonthIncomesForCurrentUser() {
-        LocalDate now = LocalDate.now();
-        LocalDate startDate = now.withDayOfMonth(1);
-        LocalDate endDate = now.withDayOfMonth(now.lengthOfMonth());
+    public List<IncomeDTO> getRecentIncomesForCurrentUser() {
         if (isAdmin()) {
-            return incomeRepository.findByDateBetween(startDate, endDate)
-                    .stream().map(this::toDTO).toList();
+            return incomeRepository.findAll(Sort.by(Sort.Direction.DESC, "date"))
+                    .stream().limit(RECENT_LIMIT).map(this::toDTO).toList();
         }
         ProfileEntity profile = profileService.getCurrentProfile();
-        return incomeRepository.findByProfileIdAndDateBetween(profile.getId(), startDate, endDate)
-                .stream().map(this::toDTO).toList();
+        return incomeRepository.findByProfileIdOrderByDateDesc(profile.getId())
+                .stream().limit(RECENT_LIMIT).map(this::toDTO).toList();
     }
 
     public void deleteIncome(Long incomeId) {
@@ -97,7 +103,7 @@ public class IncomeService {
     }
 
     public List<IncomeDTO> filterIncomes(LocalDate startDate, LocalDate endDate, String keyword, Sort sort) {
-        if (isAdmin()) {
+        if (isAdminOrManager()) {
             return incomeRepository.findByDateBetweenAndNameContainingIgnoreCase(startDate, endDate, keyword, sort)
                     .stream().map(this::toDTO).toList();
         }

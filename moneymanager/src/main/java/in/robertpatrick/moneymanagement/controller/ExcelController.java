@@ -24,13 +24,13 @@ public class ExcelController {
     public void downloadIncomeExcel(HttpServletResponse response) throws IOException {
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         response.setHeader("Content-Disposition", "attachment; filename=income.xlsx");
-        excelService.writeIncomesToExcel(response.getOutputStream(), incomeService.getCurrentMonthIncomesForCurrentUser());
+        excelService.writeIncomesToExcel(response.getOutputStream(), incomeService.getRecentIncomesForCurrentUser());
     }
 
     @GetMapping("/download/expense")
     public void downloadExpenseExcel(HttpServletResponse response) throws IOException {
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         response.setHeader("Content-Disposition", "attachment; filename=expense.xlsx");
-        excelService.writeExpensesToExcel(response.getOutputStream(), expenseService.getCurrentMonthExpensesForCurrentUser());
+        excelService.writeExpensesToExcel(response.getOutputStream(), expenseService.getRecentExpensesForCurrentUser());
     }
 }

@@ -25,10 +25,19 @@ public class ExpenseService {
     private final ProfileService profileService;
     private final AuditService auditService;
 
+    // How many recent transactions the overview shows (regardless of calendar month)
+    private static final int RECENT_LIMIT = 30;
+
     private boolean isAdmin() {
         return SecurityContextHolder.getContext().getAuthentication()
                 .getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+    }
+
+    private boolean isAdminOrManager() {
+        return SecurityContextHolder.getContext().getAuthentication()
+                .getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_MANAGER"));
     }
 
     public ExpenseDTO addExpense(ExpenseDTO dto) {
@@ -45,17 +54,14 @@ public class ExpenseService {
         return toDTO(newExpense);
     }
 
-    public List<ExpenseDTO> getCurrentMonthExpensesForCurrentUser() {
-        LocalDate now = LocalDate.now();
-        LocalDate startDate = now.withDayOfMonth(1);
-        LocalDate endDate = now.withDayOfMonth(now.lengthOfMonth());
+    public List<ExpenseDTO> getRecentExpensesForCurrentUser() {
         if (isAdmin()) {
-            return expenseRepository.findByDateBetween(startDate, endDate)
-                    .stream().map(this::toDTO).toList();
+            return expenseRepository.findAll(Sort.by(Sort.Direction.DESC, "date"))
+                    .stream().limit(RECENT_LIMIT).map(this::toDTO).toList();
         }
         ProfileEntity profile = profileService.getCurrentProfile();
-        return expenseRepository.findByProfileIdAndDateBetween(profile.getId(), startDate, endDate)
-                .stream().map(this::toDTO).toList();
+        return expenseRepository.findByProfileIdOrderByDateDesc(profile.getId())
+                .stream().limit(RECENT_LIMIT).map(this::toDTO).toList();
     }
 
     public void deleteExpense(Long expenseId) {
@@ -97,7 +103,7 @@ public class ExpenseService {
     }
 
     public List<ExpenseDTO> filterExpenses(LocalDate startDate, LocalDate endDate, String keyword, Sort sort) {
-        if (isAdmin()) {
+        if (isAdminOrManager()) {
             return expenseRepository.findByDateBetweenAndNameContainingIgnoreCase(startDate, endDate, keyword, sort)
                     .stream().map(this::toDTO).toList();
         }

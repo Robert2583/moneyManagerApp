@@ -38,8 +38,8 @@ const AddExpenseForm = ({ onAddExpense, categories }) => {
             <Input
                 value={expense.name}
                 onChange={({ target }) => handleChange("name", target.value)}
-                label="Income Source"
-                placeholder="e.g., Electricity, Wifi"
+                label="Expense Source"
+                placeholder="e.g., Developer Salaries, Internet"
                 type="text"
             />
 

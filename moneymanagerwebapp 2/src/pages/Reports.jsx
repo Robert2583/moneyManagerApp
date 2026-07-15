@@ -14,15 +14,26 @@ const PERIODS = ["daily", "weekly", "monthly", "yearly"];
 const Reports = () => {
     useUser();
     const [period, setPeriod] = useState("monthly");
+    const [customStartDate, setCustomStartDate] = useState("");
+    const [customEndDate, setCustomEndDate] = useState("");
     const [report, setReport] = useState(null);
     const [loading, setLoading] = useState(false);
     const [downloading, setDownloading] = useState(false);
 
-    const fetchReport = async (selectedPeriod) => {
+    const isCustomRange = Boolean(customStartDate && customEndDate);
+
+    const buildQuery = () => {
+        if (isCustomRange) {
+            return `startDate=${customStartDate}&endDate=${customEndDate}`;
+        }
+        return `period=${period}`;
+    };
+
+    const fetchReport = async () => {
         if (loading) return;
         setLoading(true);
         try {
-            const response = await axiosConfig.get(`${API_ENDPOINTS.REPORTS}?period=${selectedPeriod}`);
+            const response = await axiosConfig.get(`${API_ENDPOINTS.REPORTS}?${buildQuery()}`);
             if (response.status === 200) {
                 setReport(response.data);
             }
@@ -35,19 +46,25 @@ const Reports = () => {
     };
 
     useEffect(() => {
-        fetchReport(period);
-    }, [period]);
+        fetchReport();
+    }, [period, customStartDate, customEndDate]);
+
+    const handlePeriodClick = (p) => {
+        setCustomStartDate("");
+        setCustomEndDate("");
+        setPeriod(p);
+    };
 
     const handleDownload = async () => {
         setDownloading(true);
         try {
-            const response = await axiosConfig.get(API_ENDPOINTS.REPORT_EXCEL_DOWNLOAD(period), {
+            const response = await axiosConfig.get(`${API_ENDPOINTS.REPORTS}/export?${buildQuery()}`, {
                 responseType: "blob",
             });
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement("a");
             link.href = url;
-            link.setAttribute("download", `report_${period}.xlsx`);
+            link.setAttribute("download", `report_${isCustomRange ? "custom" : period}.xlsx`);
             document.body.appendChild(link);
             link.click();
             link.parentNode.removeChild(link);
@@ -67,14 +84,14 @@ const Reports = () => {
     return (
         <Dashboard activeMenu="Reports">
             <div className="my-5 mx-auto">
-                {/* Period selector + download button */}
+                {/* Period selector + custom date range + download button */}
                 <div className="flex items-center gap-2 mb-6 flex-wrap">
                     {PERIODS.map((p) => (
                         <button
                             key={p}
-                            onClick={() => setPeriod(p)}
+                            onClick={() => handlePeriodClick(p)}
                             className={`px-4 py-2 rounded-lg text-sm font-medium capitalize transition-colors ${
-                                period === p
+                                !isCustomRange && period === p
                                     ? "bg-purple-800 text-white"
                                     : "bg-white text-gray-600 border border-gray-200 hover:border-purple-300"
                             }`}
@@ -82,6 +99,21 @@ const Reports = () => {
                             {p}
                         </button>
                     ))}
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="date"
+                            value={customStartDate}
+                            onChange={(e) => setCustomStartDate(e.target.value)}
+                            className={`border rounded-lg px-3 py-2 text-sm ${isCustomRange ? "border-purple-400" : "border-gray-200"}`}
+                        />
+                        <span className="text-gray-400 text-sm">to</span>
+                        <input
+                            type="date"
+                            value={customEndDate}
+                            onChange={(e) => setCustomEndDate(e.target.value)}
+                            className={`border rounded-lg px-3 py-2 text-sm ${isCustomRange ? "border-purple-400" : "border-gray-200"}`}
+                        />
+                    </div>
                     <div className="ml-auto flex items-center gap-3">
                         {report && (
                             <span className="text-xs text-gray-500">

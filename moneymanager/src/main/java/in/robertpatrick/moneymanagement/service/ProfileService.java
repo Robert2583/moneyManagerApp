@@ -81,9 +81,12 @@ public class ProfileService {
     }
 
     public boolean isAccountActive(String email) {
+        // Unknown emails fall through to normal authentication (which reports
+        // "Invalid email or password") instead of the misleading "not active"
+        // message that implies an account exists but isn't activated.
         return profileRepository.findByEmail(email)
-                .map(ProfileEntity::getIsActive)
-                .orElse(false);
+                .map(p -> Boolean.TRUE.equals(p.getIsActive()))
+                .orElse(true);
     }
 
     public ProfileEntity getCurrentProfile() {
@@ -133,6 +136,11 @@ public class ProfileService {
 
         if (updateProfileDTO.getFullName() != null && !updateProfileDTO.getFullName().trim().isEmpty()) {
             currentProfile.setFullName(updateProfileDTO.getFullName());
+        }
+
+        // Any authenticated user (STAFF, MANAGER, ADMIN) may update their own profile picture
+        if (updateProfileDTO.getProfileImageUrl() != null && !updateProfileDTO.getProfileImageUrl().trim().isEmpty()) {
+            currentProfile.setProfileImageUrl(updateProfileDTO.getProfileImageUrl());
         }
 
         if (updateProfileDTO.getEmail() != null && !updateProfileDTO.getEmail().trim().isEmpty()) {

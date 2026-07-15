@@ -26,9 +26,24 @@ public class ReportService {
     private final ExpenseService expenseService;
 
     public Map<String, Object> getReport(String period) {
-        LocalDate[] range = getDateRange(period);
-        LocalDate startDate = range[0];
-        LocalDate endDate = range[1];
+        return getReport(period, null, null);
+    }
+
+    public Map<String, Object> getReport(String period, LocalDate customStartDate, LocalDate customEndDate) {
+        boolean isCustomRange = customStartDate != null && customEndDate != null;
+        LocalDate startDate;
+        LocalDate endDate;
+        if (isCustomRange) {
+            if (customStartDate.isAfter(customEndDate)) {
+                throw new IllegalArgumentException("startDate must not be after endDate");
+            }
+            startDate = customStartDate;
+            endDate = customEndDate;
+        } else {
+            LocalDate[] range = getDateRange(period);
+            startDate = range[0];
+            endDate = range[1];
+        }
 
         List<IncomeEntity> incomeEntities = incomeRepository.findByDateBetween(startDate, endDate);
         List<ExpenseEntity> expenseEntities = expenseRepository.findByDateBetween(startDate, endDate);
@@ -44,7 +59,7 @@ public class ReportService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("period", period);
+        result.put("period", isCustomRange ? "custom" : period);
         result.put("startDate", startDate);
         result.put("endDate", endDate);
         result.put("totalIncome", totalIncome);

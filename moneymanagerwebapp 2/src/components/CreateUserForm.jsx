@@ -83,7 +83,7 @@ const CreateUserForm = ({ onCreateUser }) => {
                             Creating…
                         </>
                     ) : (
-                        "Create User & Send OTP"
+                        "Create User"
                     )}
                 </button>
             </div>

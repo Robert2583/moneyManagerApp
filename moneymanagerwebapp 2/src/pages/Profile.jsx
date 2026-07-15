@@ -3,11 +3,13 @@ import {useUser} from "../hooks/useUser.jsx";
 import Dashboard from "../components/Dashboard.jsx";
 import {AppContext} from "../context/AppContext.jsx";
 import Input from "../components/Input.jsx";
+import ProfilePhotoSelector from "../components/ProfilePhotoSelector.jsx";
+import uploadProfileImage from "../util/uploadProfileImage.js";
 import {validateEmail} from "../util/validation.js";
 import axiosConfig from "../util/axiosConfig.jsx";
 import {API_ENDPOINTS} from "../util/apiEndpoints.js";
 import toast from "react-hot-toast";
-import {LoaderCircle, Save, User as UserIcon} from "lucide-react";
+import {LoaderCircle, Save} from "lucide-react";
 
 const Profile = () => {
     const {user, setUser} = useContext(AppContext);
@@ -15,6 +17,7 @@ const Profile = () => {
 
     const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
+    const [profilePhoto, setProfilePhoto] = useState(null);
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
 
@@ -45,14 +48,22 @@ const Profile = () => {
         }
 
         try {
+            // Upload a newly-selected picture to Cloudinary first; keep the existing one otherwise
+            let profileImageUrl = user.profileImageUrl;
+            if (profilePhoto) {
+                profileImageUrl = await uploadProfileImage(profilePhoto);
+            }
+
             const response = await axiosConfig.put(API_ENDPOINTS.UPDATE_PROFILE, {
                 fullName,
                 // Only send email for ADMIN — others send their current email (no-op on server)
                 email: canEditEmail ? email : user.email,
+                profileImageUrl,
             });
 
             if (response.status === 200) {
                 setUser(response.data);
+                setProfilePhoto(null);
                 toast.success("Profile updated successfully");
             }
         } catch (error) {
@@ -69,30 +80,23 @@ const Profile = () => {
     return (
         <Dashboard activeMenu="Profile">
             <div className="p-6">
-                <div className="mb-6">
-                    <h2 className="text-2xl font-bold text-gray-900">Profile Settings</h2>
-                    <p className="text-gray-600 mt-1">Manage your account information</p>
-                </div>
+                <div className="max-w-2xl mx-auto">
+                    <div className="mb-6 text-center">
+                        <h2 className="text-2xl font-bold text-gray-900">Profile Settings</h2>
+                        <p className="text-gray-600 mt-1">Manage your account information</p>
+                    </div>
 
-                <div className="max-w-2xl">
                     <div className="card">
-                        <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-200">
-                            <div className="bg-purple-100 p-4 rounded-full">
-                                {user?.profileImageUrl ? (
-                                    <img
-                                        src={user.profileImageUrl}
-                                        alt="Profile"
-                                        className="w-16 h-16 rounded-full object-cover"
-                                    />
-                                ) : (
-                                    <UserIcon className="w-16 h-16 text-purple-600" />
-                                )}
-                            </div>
-                            <div>
-                                <h3 className="text-lg font-semibold text-gray-900">{user?.fullName}</h3>
-                                <p className="text-sm text-gray-600">{user?.email}</p>
-                                <span className="text-xs text-gray-400 capitalize">{user?.role?.toLowerCase()}</span>
-                            </div>
+                        <div className="flex flex-col items-center gap-1 mb-6 pb-6 border-b border-gray-200">
+                            <ProfilePhotoSelector
+                                image={profilePhoto}
+                                setImage={setProfilePhoto}
+                                existingImageUrl={user?.profileImageUrl}
+                            />
+                            <h3 className="text-lg font-semibold text-gray-900">{user?.fullName}</h3>
+                            <p className="text-sm text-gray-600">{user?.email}</p>
+                            <span className="text-xs text-gray-400 capitalize">{user?.role?.toLowerCase()}</span>
+                            <p className="text-xs text-gray-400 mt-1">Click the icon on the photo to change your picture</p>
                         </div>
 
                         <form onSubmit={handleUpdateProfile} className="space-y-4">

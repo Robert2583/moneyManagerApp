@@ -28,7 +28,6 @@ export const API_ENDPOINTS = {
     VALIDATE_RESET_TOKEN: "/password/validate-token",
     UPDATE_PROFILE: "/profile",
     REPORTS: "/reports",
-    REPORT_EXCEL_DOWNLOAD: (period) => `/reports/export?period=${period}`,
     GET_ALL_USERS: "/admin/users",
     CREATE_USER: "/admin/users",
     UPDATE_USER_ROLE: (userId) => `/admin/users/${userId}/role`,

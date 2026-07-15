@@ -74,7 +74,7 @@ const Home = () => {
                             onMore={() => navigate("/expense")}
                         />
 
-                        {/* finance overview chart */}
+                        {/* financial overview chart */}
                         <FinanceOverview
                             totalBalance={dashboardData?.totalBalance || 0}
                             totalIncome={dashboardData?.totalIncome || 0}

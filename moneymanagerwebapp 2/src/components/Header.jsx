@@ -49,7 +49,7 @@ const Header = ({ colorScheme = "purple" }) => {
                                 <img src={assets.logo} alt="logo" className="h-7 w-7 brightness-0 invert" />
                             </div>
                         </div>
-                        <span className="text-lg font-extrabold text-white tracking-tight">
+                        <span className="text-2xl font-extrabold text-white tracking-tight">
                             Money Management System
                         </span>
                     </Link>

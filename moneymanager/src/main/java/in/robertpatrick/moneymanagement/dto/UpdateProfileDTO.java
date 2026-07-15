@@ -13,6 +13,7 @@ public class UpdateProfileDTO {
 
     private String fullName;
     private String email;
+    private String profileImageUrl;
     private String currentPassword;
     private String newPassword;
 }

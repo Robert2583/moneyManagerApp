@@ -20,7 +20,7 @@ const ALL_SIDEBAR_ITEMS = [
     { id: "02", label: "Category",  icon: List,            path: "/category",  roles: ["ADMIN"] },
     { id: "03", label: "Income",    icon: Wallet,          path: "/income",    roles: ["STAFF", "ADMIN"] },
     { id: "04", label: "Expense",   icon: Coins,           path: "/expense",   roles: ["STAFF", "ADMIN"] },
-    { id: "05", label: "Filters",   icon: FunnelPlus,      path: "/filter",    roles: ["STAFF", "ADMIN"] },
+    { id: "05", label: "Filters",   icon: FunnelPlus,      path: "/filter",    roles: ["STAFF", "MANAGER", "ADMIN"] },
     { id: "06", label: "Reports",   icon: BarChart2,       path: "/reports",   roles: ["MANAGER", "ADMIN"] },
     { id: "07", label: "Users",     icon: Users,           path: "/admin/users",  roles: ["ADMIN"] },
     { id: "08", label: "Audit Log", icon: ClipboardList,   path: "/admin/audit",  roles: ["ADMIN"] },

@@ -53,8 +53,10 @@ const App = () => {
                             <Expense />
                         </ProtectedRoute>
                     } />
+
+                    {/* STAFF + MANAGER + ADMIN */}
                     <Route path="/filter" element={
-                        <ProtectedRoute allowedRoles={["STAFF", "ADMIN"]}>
+                        <ProtectedRoute allowedRoles={["STAFF", "MANAGER", "ADMIN"]}>
                             <Filter />
                         </ProtectedRoute>
                     } />
