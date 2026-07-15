@@ -18,7 +18,7 @@ const Transactions = ({transactions, onMore, type, title}) => {
                         key={item.id}
                         title={item.name}
                         icon={item.icon}
-                        date={moment(item.date).format("Do MMM YYYY")}
+                        date={moment(item.date).format("DD/MM/YY")}
                         amount={item.amount}
                         type={type}
                         hideDeleteBtn

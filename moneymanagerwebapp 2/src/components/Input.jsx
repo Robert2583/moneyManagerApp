@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {Eye, EyeOff} from "lucide-react";
 
-const Input = ({label, value, onChange, placeholder, type, isSelect, options}) => {
+const Input = ({label, value, onChange, placeholder, type, isSelect, options, max}) => {
     const [showPassword, setShowPassword] = useState(false);
 
     const toggleShowPassword = () => {
@@ -31,6 +31,7 @@ const Input = ({label, value, onChange, placeholder, type, isSelect, options}) =
                         type={type === 'password' ? (showPassword ? 'text' : 'password') : type}
                         placeholder={placeholder}
                         value={value}
+                        max={max}
                         onChange={(e) => onChange(e)} />
                 )}
 

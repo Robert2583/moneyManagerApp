@@ -109,7 +109,7 @@ const Filter = () => {
                             key={transaction.id}
                             title={transaction.name}
                             icon={transaction.icon}
-                            date={moment(transaction.date).format('Do MMM YYYY')}
+                            date={moment(transaction.date).format('DD/MM/YY')}
                             amount={transaction.amount}
                             type={type}
                             hideDeleteBtn

@@ -8,6 +8,7 @@ import { addThousandsSeparator, prepareIncomeLineChartData } from "../util/util.
 import axiosConfig from "../util/axiosConfig.jsx";
 import { API_ENDPOINTS, BASE_URL } from "../util/apiEndpoints.js";
 import toast from "react-hot-toast";
+import moment from "moment";
 
 const PERIODS = ["daily", "weekly", "monthly", "yearly"];
 
@@ -117,7 +118,7 @@ const Reports = () => {
                     <div className="ml-auto flex items-center gap-3">
                         {report && (
                             <span className="text-xs text-gray-500">
-                                {report.startDate} – {report.endDate}
+                                {moment(report.startDate).format("DD/MM/YY")} – {moment(report.endDate).format("DD/MM/YY")}
                             </span>
                         )}
                         <button

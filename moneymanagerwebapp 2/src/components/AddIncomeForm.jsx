@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import EmojiPickerPopup from "./EmojiPickerPopup.jsx";
 import Input from "./Input.jsx";
+import {getTodayDateString} from "../util/util.js";
 import {LoaderCircle} from "lucide-react";
 
 const AddIncomeForm = ({onAddIncome, categories}) => {
@@ -74,6 +75,7 @@ const AddIncomeForm = ({onAddIncome, categories}) => {
                 label="Date"
                 placeholder=""
                 type="date"
+                max={getTodayDateString()}
             />
 
             <div className="flex justify-end mt-6">

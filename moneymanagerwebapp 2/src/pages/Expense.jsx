@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import {useUser} from "../hooks/useUser.jsx";
 import axiosConfig from "../util/axiosConfig.jsx";
 import {API_ENDPOINTS} from "../util/apiEndpoints.js";
+import {getTodayDateString} from "../util/util.js";
 import Dashboard from "../components/Dashboard.jsx";
 import ExpenseOverview from "../components/ExpenseOverview.jsx";
 import ExpenseList from "../components/ExpenseList.jsx";
@@ -86,8 +87,7 @@ const Expense = () => {
             return;
         }
 
-        const today = new Date().toString().split('T')[0];
-        if (date > today) {
+        if (date > getTodayDateString()) {
             toast.error('Date cannot be in the future');
             return;
         }

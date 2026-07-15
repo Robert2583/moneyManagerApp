@@ -3,6 +3,7 @@ import {useUser} from "../hooks/useUser.jsx";
 import {useEffect, useState} from "react";
 import axiosConfig from "../util/axiosConfig.jsx";
 import {API_ENDPOINTS} from "../util/apiEndpoints.js";
+import {getTodayDateString} from "../util/util.js";
 import toast from "react-hot-toast";
 import IncomeList from "../components/IncomeList.jsx";
 import log from "eslint-plugin-react/lib/util/log.js";
@@ -77,8 +78,7 @@ const Income = () => {
             return;
         }
 
-        const today = new Date().toString().split('T')[0];
-        if (date > today) {
+        if (date > getTodayDateString()) {
             toast.error('Date cannot be in the future');
             return;
         }

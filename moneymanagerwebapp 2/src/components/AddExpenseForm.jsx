@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import EmojiPickerPopup from "./EmojiPickerPopup.jsx";
 import Input from "./Input.jsx";
+import {getTodayDateString} from "../util/util.js";
 
 // Add 'categories' prop
 const AddExpenseForm = ({ onAddExpense, categories }) => {
@@ -66,6 +67,7 @@ const AddExpenseForm = ({ onAddExpense, categories }) => {
                 label="Date"
                 placeholder=""
                 type="date"
+                max={getTodayDateString()}
             />
 
             <div className="flex justify-end mt-6">
