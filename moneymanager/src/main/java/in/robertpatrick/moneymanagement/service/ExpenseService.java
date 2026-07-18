@@ -83,7 +83,7 @@ public class ExpenseService {
     }
 
     public List<ExpenseDTO> getLatest5ExpensesForCurrentUser() {
-        if (isAdmin()) {
+        if (isAdminOrManager()) {
             return expenseRepository.findTop5ByOrderByDateDesc()
                     .stream().map(this::toDTO).toList();
         }
@@ -93,7 +93,7 @@ public class ExpenseService {
     }
 
     public BigDecimal getTotalExpenseForCurrentUser() {
-        if (isAdmin()) {
+        if (isAdminOrManager()) {
             BigDecimal total = expenseRepository.findTotalAmount();
             return total != null ? total : BigDecimal.ZERO;
         }

@@ -83,7 +83,7 @@ public class IncomeService {
     }
 
     public List<IncomeDTO> getLatest5IncomesForCurrentUser() {
-        if (isAdmin()) {
+        if (isAdminOrManager()) {
             return incomeRepository.findTop5ByOrderByDateDesc()
                     .stream().map(this::toDTO).toList();
         }
@@ -93,7 +93,7 @@ public class IncomeService {
     }
 
     public BigDecimal getTotalIncomeForCurrentUser() {
-        if (isAdmin()) {
+        if (isAdminOrManager()) {
             BigDecimal total = incomeRepository.findTotalAmount();
             return total != null ? total : BigDecimal.ZERO;
         }

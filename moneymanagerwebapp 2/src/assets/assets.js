@@ -16,7 +16,7 @@ export const assets = {
 }
 
 const ALL_SIDEBAR_ITEMS = [
-    { id: "01", label: "Dashboard", icon: LayoutDashboard, path: "/dashboard", roles: ["STAFF", "ADMIN"] },
+    { id: "01", label: "Dashboard", icon: LayoutDashboard, path: "/dashboard", roles: ["STAFF", "MANAGER", "ADMIN"] },
     { id: "02", label: "Category",  icon: List,            path: "/category",  roles: ["ADMIN"] },
     { id: "03", label: "Income",    icon: Wallet,          path: "/income",    roles: ["STAFF", "ADMIN"] },
     { id: "04", label: "Expense",   icon: Coins,           path: "/expense",   roles: ["STAFF", "ADMIN"] },

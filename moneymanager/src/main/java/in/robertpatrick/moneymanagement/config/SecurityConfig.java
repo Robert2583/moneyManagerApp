@@ -55,8 +55,8 @@ public class SecurityConfig {
                         // Transaction recording & viewing — STAFF and ADMIN
                         .requestMatchers("/incomes/**", "/expenses/**").hasAnyRole("STAFF", "ADMIN")
 
-                        // Dashboard — STAFF and ADMIN
-                        .requestMatchers("/dashboard/**").hasAnyRole("STAFF", "ADMIN")
+                        // Dashboard — STAFF, MANAGER and ADMIN (manager sees business-wide, read-only)
+                        .requestMatchers("/dashboard/**").hasAnyRole("STAFF", "MANAGER", "ADMIN")
 
                         // Transaction filtering — STAFF, MANAGER and ADMIN
                         .requestMatchers("/filter/**").hasAnyRole("STAFF", "MANAGER", "ADMIN")

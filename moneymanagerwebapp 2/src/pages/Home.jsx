@@ -19,6 +19,12 @@ const Home = () => {
     const [dashboardData, setDashboardData] = useState(null);
     const [loading, setLoading] = useState(false);
 
+    // Managers can't open the Income/Expense pages, so their "See more" links go to Filters
+    const role = localStorage.getItem("role");
+    const isManager = role === "MANAGER";
+    const incomeMoreTarget = isManager ? "/filter" : "/income";
+    const expenseMoreTarget = isManager ? "/filter" : "/expense";
+
     const fetchDashboardData = async () => {
         if (loading) return;
 
@@ -71,7 +77,7 @@ const Home = () => {
                         {/* Recent transactions */}
                         <RecentTransactions
                             transactions={dashboardData?.recentTransactions}
-                            onMore={() => navigate("/expense")}
+                            onMore={() => navigate(expenseMoreTarget)}
                         />
 
                         {/* financial overview chart */}
@@ -84,7 +90,7 @@ const Home = () => {
                         {/* Expense transactions */}
                         <Transactions
                             transactions={dashboardData?.recent5Expenses || []}
-                            onMore={() => navigate("/expense")}
+                            onMore={() => navigate(expenseMoreTarget)}
                             type="expense"
                             title="Recent Expenses"
                         />
@@ -92,7 +98,7 @@ const Home = () => {
                         {/* Income transactions */}
                         <Transactions
                             transactions={dashboardData?.recent5Incomes || []}
-                            onMore={() => navigate("/income")}
+                            onMore={() => navigate(incomeMoreTarget)}
                             type="income"
                             title="Recent Incomes"
                         />
